@@ -341,6 +341,9 @@ size_t gbStateSize(void) {
 
 void gbSaveState(const struct GB* gb, void* data) {
 	memcpy(data, gb, gbStateSize());
+	// The device's time the clock last went by isn't the machine's: a load takes it from now
+	// (gbLoadState), so a state loaded and saved again comes out the same.
+	memset((uint8_t*) data + offsetof(struct GB, cart.rtc.lastHost), 0, sizeof(gb->cart.rtc.lastHost));
 }
 
 bool gbLoadState(struct GB* gb, const void* data, size_t size) {

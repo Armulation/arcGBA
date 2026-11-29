@@ -840,6 +840,10 @@ void gbRtcSetSpeed(struct GB* gb, unsigned percent) {
 }
 
 void gbRtcSetRealTime(struct GB* gb, bool on) {
+	// Unchanged, the clock stays as it is (a state just loaded, as it was saved).
+	if (gb->rtcRealTime == on) {
+		return;
+	}
 	gbRtcSync(gb);
 	gb->rtcRealTime = on;
 	gb->cart.rtc.lastHost = gb->hostMicros;
