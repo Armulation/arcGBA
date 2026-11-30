@@ -1568,15 +1568,46 @@ static void stopOtherAdvances(void) {
 	attachPorts();
 }
 
-// A game the core reads itself, patched as RetroArch patches the games it reads (patch.h).
-static void* readPatched(const char* path, size_t* size) {
-	void* data = gameRead(path, size);
+static void patchRead(const char* path, void** data, size_t* size) {
 	char name[256];
-	if (data && patchGame(path, &data, size, name, sizeof(name)) < 0) {
+	if (*data && patchGame(path, data, size, name, sizeof(name)) < 0) {
 		char message[320];
 		snprintf(message, sizeof(message), "armGBA: %.250s doesn't fit this game, which runs unpatched", name);
 		showMessage(message);
 	}
+}
+
+// A game the core reads itself, patched as RetroArch patches the games it reads (patch.h).
+static void* readPatched(const char* path, size_t* size) {
+	void* data = gameRead(path, size);
+	patchRead(path, &data, size);
+	return data;
+}
+
+// Some frontends pass unpatched bytes, others apply patches before loading the core.
+// Only patch bytes that still match the source file; preserve frontend-processed content.
+// Without a readable source, use a private copy of the supplied bytes. Never modify or
+// free the frontend's buffer: patchGame owns and may replace the buffer it receives.
+static void* patchProvided(const struct retro_game_info* game, size_t* size) {
+	if (!game->data || !game->size || !game->path || !*game->path || !patchesBeside(game->path)) {
+		return NULL;
+	}
+	size_t sourceSize = 0;
+	void* data = gameRead(game->path, &sourceSize);
+	if (data && (sourceSize != game->size || memcmp(data, game->data, game->size))) {
+		free(data);
+		return NULL;
+	}
+	if (!data) {
+		data = malloc(game->size);
+		if (!data) {
+			showMessage("armGBA: not enough memory to apply patches; game runs unpatched");
+			return NULL;
+		}
+		memcpy(data, game->data, game->size);
+	}
+	*size = game->size;
+	patchRead(game->path, &data, size);
 	return data;
 }
 
@@ -3624,7 +3655,7 @@ static bool loadNoGame(void) {
 	return loadAdvance(&none, NULL);
 }
 
-bool retro_load_game(const struct retro_game_info* game) {
+static bool loadGame(const struct retro_game_info* game) {
 	readSaveActions(false);
 	readReplayPress(false);
 	controls.replayPressing = 0;
@@ -3663,6 +3694,20 @@ bool retro_load_game(const struct retro_game_info* game) {
 		return loadGameBoy(game, NULL);
 	}
 	return loadAdvance(game, NULL);
+}
+
+bool retro_load_game(const struct retro_game_info* game) {
+	if (!game) {
+		return loadGame(NULL);
+	}
+	struct retro_game_info patched = *game;
+	void* data = patchProvided(game, &patched.size);
+	if (data) {
+		patched.data = data;
+	}
+	bool const loaded = loadGame(&patched);
+	free(data);
+	return loaded;
 }
 
 // The laptop with a cartridge in its slot: the laptop's system ROM (or another MD0 program, its kind
@@ -3704,7 +3749,7 @@ static bool loadMegaDuckLaptop(const struct retro_game_info* system, const struc
 	return loadGameBoy(&game, NULL);
 }
 
-bool retro_load_game_special(unsigned type, const struct retro_game_info* info, size_t count) {
+static bool loadGameSpecial(unsigned type, const struct retro_game_info* info, size_t count) {
 	readSaveActions(false);
 	readReplayPress(false);
 	controls.replayPressing = 0;
@@ -3737,6 +3782,25 @@ bool retro_load_game_special(unsigned type, const struct retro_game_info* info, 
 		return loaded && actionReplayLoaded;
 	}
 	return false;
+}
+
+bool retro_load_game_special(unsigned type, const struct retro_game_info* info, size_t count) {
+	if (!info || count != 2) {
+		return false;
+	}
+	struct retro_game_info patched[2] = { info[0], info[1] };
+	void* data[2];
+	for (int i = 0; i < 2; ++i) {
+		data[i] = patchProvided(&info[i], &patched[i].size);
+		if (data[i]) {
+			patched[i].data = data[i];
+		}
+	}
+	bool const loaded = loadGameSpecial(type, patched, count);
+	for (int i = 0; i < 2; ++i) {
+		free(data[i]);
+	}
+	return loaded;
 }
 
 void retro_unload_game(void) {

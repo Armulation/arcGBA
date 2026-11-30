@@ -166,6 +166,13 @@ target_compile_options(armgba_libretro PRIVATE -O2)
 set_target_properties(armgba_libretro PROPERTIES PREFIX "")
 target_link_options(armgba_libretro PRIVATE -Wl,--version-script=${CMAKE_CURRENT_SOURCE_DIR}/libretro/link.T -Wl,--no-undefined)
 
+# Generated ROM/patch fixtures exercise the public loading API, including in-memory frontends.
+if(UNIX AND NOT ANDROID)
+	add_executable(patchload EXCLUDE_FROM_ALL tests/patchload.c)
+	target_include_directories(patchload PRIVATE libretro)
+	target_link_libraries(patchload armgba_libretro z)
+endif()
+
 # armgba, the standalone app: Armulators' (armulators/app) with the core linked in, named by
 # app.cmake, with the Game Boy screens' LCD effects and netplay rules from app/.
 option(ARMGBA_SDL "Build armgba, the standalone SDL2 app" OFF)
