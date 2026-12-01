@@ -1,0 +1,3 @@
+# Mach-O equivalent of link.T. C symbols have an underscore prefix.
+# Export only the libretro API.
+_retro_*
