@@ -389,8 +389,8 @@ static struct retro_core_option_v2_definition optionDefinitions[] = {
 	{ "armgba_l2_r2", "L2 and R2", NULL,
 	  "Fast-Forward: hold to fast-forward. Fast-Forward Toggle: press to start, press again to stop, for "
 	  "devices without stick clicks. Turbo L and R (GBA games): turbo L and R instead. No fast-forward in "
-	  "netplay.",
-	  NULL, "input", { { "fast forward", "Fast-Forward" }, { "toggle", "Fast-Forward Toggle" }, { "turbo", "Turbo L and R" }, { NULL, NULL } }, "fast forward" },
+	  "netplay. Off: no fast-forward or turbo; can still change screen layouts in a link.",
+	  NULL, "input", { { "fast forward", "Fast-Forward" }, { "toggle", "Fast-Forward Toggle" }, { "turbo", "Turbo L and R" }, { "off", "Off" }, { NULL, NULL } }, "fast forward" },
 	{ "armgba_l3_button", "L3 Button", NULL,
 	  "Fast-Forward Toggle: click to start, click again to stop. Soft Reset: hold half a second to press A "
 	  "+ B + Select + Start. L3 stays with a Restart or Switch Controller Combo, or the cheat cartridge's "
@@ -449,7 +449,7 @@ static struct retro_core_option_v2_definition optionDefinitions[] = {
 	  { { "side by side", "Side by Side" }, { "top and bottom", "Top and Bottom" }, { "player 1", "Player 1 Only" }, { "player 2", "Player 2 Only" }, { "player 3", "Player 3 Only" }, { "player 4", "Player 4 Only" }, { NULL, NULL } },
 	  "side by side" },
 	{ "armgba_link_l2", "L2 Button", NULL,
-	  "Outside netplay, L2 fast-forwards or goes back a layout. In netplay it always goes back.",
+	  "Outside netplay, L2 fast-forwards (unless L2/R2 setting is Off) or goes back a layout. In netplay it always goes back.",
 	  NULL, "link_screens", { { "fast forward", "Fast-Forward" }, { "previous screens", "Previous Layout" }, { NULL, NULL } }, "fast forward" },
 	{ "armgba_r2_follows", "Screen Layout Control", NULL,
 	  "In netplay, whose L2 and R2 change this device's screens. Auto: this device's player.",

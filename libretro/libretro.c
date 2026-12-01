@@ -243,6 +243,8 @@ static uint16_t gbaCorrected[MAX_PLAYERS][SCREEN_WIDTH * SCREEN_HEIGHT];
 enum { SCREENS_SIDE, SCREENS_STACKED, SCREENS_ONE, SCREENS_COUNT = SCREENS_ONE + MAX_PLAYERS };
 static int screens;
 static int screensOption = -1;
+// L2 and R2 set to Off: No fast-forward or turbo, but can still change screen layout.
+static bool triggersOff;
 // The L2 Button option: fast-forward, or the previous screen layout.
 static bool l2FastForward = true;
 // L2 and R2 as Turbo L and R (Game Boy Advance): then they only press them, with no fast-forward or
@@ -783,11 +785,23 @@ static void showButtons(void) {
 		BUTTON(RETRO_DEVICE_JOYPAD, 0, RETRO_DEVICE_ID_JOYPAD_L2, "Turbo L");
 		BUTTON(RETRO_DEVICE_JOYPAD, 0, RETRO_DEVICE_ID_JOYPAD_R2, "Turbo R");
 	} else if (togetherRunning()) {
-		BUTTON(RETRO_DEVICE_JOYPAD, 0, RETRO_DEVICE_ID_JOYPAD_L2, !l2FastForward ? "Previous Layout" : triggersToggle ? "Fast-Forward Toggle (Previous Layout in Netplay)" : "Fast-Forward (Previous Layout in Netplay)");
+		BUTTON(RETRO_DEVICE_JOYPAD, 0, RETRO_DEVICE_ID_JOYPAD_L2, !l2FastForward
+			? "Previous Layout"
+			: triggersOff
+				? "Off"
+				: triggersToggle
+					? "Fast-Forward Toggle (Previous Layout in Netplay)"
+					: "Fast-Forward (Previous Layout in Netplay)"
+		);
 		BUTTON(RETRO_DEVICE_JOYPAD, 0, RETRO_DEVICE_ID_JOYPAD_R2, "Next Screens");
 	} else {
-		BUTTON(RETRO_DEVICE_JOYPAD, 0, RETRO_DEVICE_ID_JOYPAD_L2, triggersToggle ? "Fast-Forward Toggle" : "Fast-Forward");
-		BUTTON(RETRO_DEVICE_JOYPAD, 0, RETRO_DEVICE_ID_JOYPAD_R2, triggersToggle ? "Fast-Forward Toggle" : "Fast-Forward");
+		const char *name = triggersOff
+			? "Off"
+			: triggersToggle
+				? "Fast-Forward Toggle"
+				: "Fast-Forward";
+		BUTTON(RETRO_DEVICE_JOYPAD, 0, RETRO_DEVICE_ID_JOYPAD_L2, name);
+		BUTTON(RETRO_DEVICE_JOYPAD, 0, RETRO_DEVICE_ID_JOYPAD_R2, name);
 	}
 	if (forGameBoy) {
 		// A Game Boy has no L or R; on the Game Boy Advance model either stretches the picture, as on
@@ -1197,8 +1211,14 @@ static void readOptions(void) {
 	}
 	bool const triggers = optionIs("armgba_l2_r2", "turbo");
 	bool const toggle = optionIs("armgba_l2_r2", "toggle");
-	if (toggle != triggersToggle) {
+	bool const off = optionIs("armgba_l2_r2", "off");
+	if (toggle != triggersToggle || off != triggersOff) {
 		triggersToggle = toggle;
+		triggersOff = off;
+		if (off) {
+			// Un-toggle fast-forward if previously active via triggers/L3
+			fastForwardLatched = false;
+		}
 		if (gba || gameBoy) {
 			showButtons();
 		}
@@ -4514,7 +4534,7 @@ static void readFastForward(void) {
 		now |= (!togetherRunning() || l2FastForward) && !switchStart(port) && inputState(port, RETRO_DEVICE_JOYPAD, 0, RETRO_DEVICE_ID_JOYPAD_L2);
 		now |= !togetherRunning() && inputState(port, RETRO_DEVICE_JOYPAD, 0, RETRO_DEVICE_ID_JOYPAD_R2);
 	}
-	now &= !TRIGGERS_TURBO;
+	now &= !TRIGGERS_TURBO && !triggersOff;
 	// Fast-Forward Toggle: a press turns the latch L3's toggle shares on or off, on the frames shown
 	// (with run-ahead, a press is first seen in a frame run ahead), from whether they were held on the
 	// last one shown. L3's readL3Button clears it where neither toggles.
@@ -4526,6 +4546,7 @@ static void readFastForward(void) {
 		heldShown = now;
 	}
 	now = (now && !triggersToggle) || fastForwardLatched;
+	// Fast-Forward always disabled on link sessions and netplay
 	now &= !linkSession() && !netplaySeen;
 	if (now != fastForwardHeld) {
 		setFastForward(now);

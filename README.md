@@ -36,7 +36,7 @@ interrupts, DMA, timers and what's on screen all happen when they would on the h
 
 | Button | Game Boy Advance | Game Boy, Game Boy Color |
 | --- | --- | --- |
-| L2, R2 (held) | Fast-forward, up to RetroArch's Maximum Run Speed (with L2 and R2 set to Fast-Forward Toggle, a press turns it on until the next); or turbo L, turbo R, with L2 and R2 set to Turbo L and R | Fast-forward (or its toggle) |
+| L2, R2 (held) | Fast-forward, up to RetroArch's Maximum Run Speed (with L2 and R2 set to Fast-Forward Toggle, a press turns it on until the next); turbo L, turbo R, with L2 and R2 set to Turbo L and R; or nothing when set to Off | Fast-forward (or its toggle); or nothing when set to Off |
 | X, Y (held) | Turbo A, turbo B | Same |
 | L3 | Fast-forward on and off; L3 Button can make it a soft reset instead (held half a second: A + B + Select + Start) | Same |
 | R3 | The cheat cartridge's button, with one | The cheat cartridge's button, with one; otherwise the contrast back to 50% |
@@ -54,7 +54,7 @@ reading level, and a quick flick counts as one, and the gyro cartridge turns wit
 netplay, or with no readings, the left stick tilts instead. If tilting goes the wrong way, Device Motion Sensor Rotation
 turns the sensor to match the screen: usually 0° in the standalone app, often 90° in RetroArch.
 
-With the consoles of a link on one device, R2 changes how the screens are shown. L2 fast-forwards or
+With the consoles of a link on one device, R2 changes how the screens are shown. L2 fast-forwards (unless the L2/R2 setting is Off) or
 changes the layout back, as the L2 Button option says; in netplay, L2 always changes it back. Each
 device in netplay shows the screens its own way, changed by its own player's R2. RetroArch 1.22.2
 and older don't tell the core which player is on a device, so there the host follows player 1 and
@@ -133,7 +133,7 @@ standalone frontend shows as one page with headers.
 | | Direct Sound A, Direct Sound B (with Channel Selection) | Game Boy Advance | On, Off |
 | Input | Left Stick as D-Pad | Both | On, Off |
 | | Turbo Button Period | Both | 4 to 120 frames, 4 by default |
-| | L2 and R2 | Both | Fast-Forward (held), Fast-Forward Toggle (a press until the next, for handhelds without stick clicks; L3's toggle turns the same fast-forward on and off), Turbo L and R (Game Boy Advance; for handhelds without stick clicks; L2 and R2 then don't fast-forward or change screen layouts) |
+| | L2 and R2 | Both | Fast-Forward (held), Fast-Forward Toggle (a press until the next, for handhelds without stick clicks; L3's toggle turns the same fast-forward on and off), Turbo L and R (Game Boy Advance; for handhelds without stick clicks; L2 and R2 then don't fast-forward or change screen layouts), Off |
 | | L3 Button | Both | Fast-Forward Toggle, Soft Reset (Hold), Off; L3 stays a combo's or the cheat cartridge's button when it's one |
 | | Tilt Control | Both | Left Stick, Right Stick, D-Pad, Device Motion |
 | | Device Motion Sensor Rotation (with Device Motion) | Both | 0°, 90°, 180°, 270° |
