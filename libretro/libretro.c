@@ -243,7 +243,7 @@ static uint16_t gbaCorrected[MAX_PLAYERS][SCREEN_WIDTH * SCREEN_HEIGHT];
 enum { SCREENS_SIDE, SCREENS_STACKED, SCREENS_ONE, SCREENS_COUNT = SCREENS_ONE + MAX_PLAYERS };
 static int screens;
 static int screensOption = -1;
-// L2 and R2 set to Off: No fast-forward or turbo, but can still change screen layout.
+// Off disables trigger fast-forward and turbo, leaving link screen-layout controls available.
 static bool triggersOff;
 // The L2 Button option: fast-forward, or the previous screen layout.
 static bool l2FastForward = true;
@@ -260,6 +260,8 @@ enum { L3_FAST_FORWARD, L3_SOFT_RESET, L3_OFF };
 enum { SOFT_RESET_HOLD = 30, SOFT_RESET_PRESS = 10 };
 static int l3Button = L3_FAST_FORWARD;
 static bool fastForwardLatched;
+// Which buttons turned the shared latch on: disabling the triggers leaves L3's toggle alone.
+static bool fastForwardFromTriggers;
 // Screen Layout Control: in netplay, whose L2 and R2 change this device's screens, -1 for Auto.
 // Show Player Numbers: each player's number on their screen.
 static int r2Follows = -1;
@@ -788,7 +790,7 @@ static void showButtons(void) {
 		BUTTON(RETRO_DEVICE_JOYPAD, 0, RETRO_DEVICE_ID_JOYPAD_L2, !l2FastForward
 			? "Previous Layout"
 			: triggersOff
-				? "Off"
+				? "Off (Previous Layout in Netplay)"
 				: triggersToggle
 					? "Fast-Forward Toggle (Previous Layout in Netplay)"
 					: "Fast-Forward (Previous Layout in Netplay)"
@@ -1215,9 +1217,9 @@ static void readOptions(void) {
 	if (toggle != triggersToggle || off != triggersOff) {
 		triggersToggle = toggle;
 		triggersOff = off;
-		if (off) {
-			// Un-toggle fast-forward if previously active via triggers/L3
+		if (off && fastForwardFromTriggers) {
 			fastForwardLatched = false;
+			fastForwardFromTriggers = false;
 		}
 		if (gba || gameBoy) {
 			showButtons();
@@ -4218,8 +4220,10 @@ static void readL3Button(void) {
 	// The latch is L2 and R2's toggle's too, so it stays while either button toggles
 	if ((l3Button != L3_FAST_FORWARD && !triggersToggle) || linkSession() || netplaySeen) {
 		fastForwardLatched = false;
+		fastForwardFromTriggers = false;
 	} else if (l3Button == L3_FAST_FORWARD && now && !heldShown && !rerunning()) {
 		fastForwardLatched = !fastForwardLatched;
+		fastForwardFromTriggers = false;
 	}
 	if (!rerunning()) {
 		heldShown = now;
@@ -4522,6 +4526,7 @@ static void setFastForward(bool on) {
 // normal speed.
 static void stopFastForward(void) {
 	fastForwardLatched = false;
+	fastForwardFromTriggers = false;
 	memset(&controls, 0, sizeof(controls));
 	if (fastForwardHeld) {
 		setFastForward(false);
@@ -4541,12 +4546,12 @@ static void readFastForward(void) {
 	static bool heldShown;
 	if (triggersToggle && now && !heldShown && !rerunning() && !linkSession() && !netplaySeen) {
 		fastForwardLatched = !fastForwardLatched;
+		fastForwardFromTriggers = fastForwardLatched;
 	}
 	if (!rerunning()) {
 		heldShown = now;
 	}
 	now = (now && !triggersToggle) || fastForwardLatched;
-	// Fast-Forward always disabled on link sessions and netplay
 	now &= !linkSession() && !netplaySeen;
 	if (now != fastForwardHeld) {
 		setFastForward(now);

@@ -133,7 +133,7 @@ standalone frontend shows as one page with headers.
 | | Direct Sound A, Direct Sound B (with Channel Selection) | Game Boy Advance | On, Off |
 | Input | Left Stick as D-Pad | Both | On, Off |
 | | Turbo Button Period | Both | 4 to 120 frames, 4 by default |
-| | L2 and R2 | Both | Fast-Forward (held), Fast-Forward Toggle (a press until the next, for handhelds without stick clicks; L3's toggle turns the same fast-forward on and off), Turbo L and R (Game Boy Advance; for handhelds without stick clicks; L2 and R2 then don't fast-forward or change screen layouts), Off |
+| | L2 and R2 | Both | Fast-Forward (held), Fast-Forward Toggle (a press until the next, for handhelds without stick clicks; L3's toggle turns the same fast-forward on and off), Turbo L and R (Game Boy Advance; for handhelds without stick clicks; L2 and R2 then don't fast-forward or change screen layouts), Off (L3 and link screen-layout controls stay available) |
 | | L3 Button | Both | Fast-Forward Toggle, Soft Reset (Hold), Off; L3 stays a combo's or the cheat cartridge's button when it's one |
 | | Tilt Control | Both | Left Stick, Right Stick, D-Pad, Device Motion |
 | | Device Motion Sensor Rotation (with Device Motion) | Both | 0°, 90°, 180°, 270° |

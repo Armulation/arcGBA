@@ -389,7 +389,8 @@ static struct retro_core_option_v2_definition optionDefinitions[] = {
 	{ "armgba_l2_r2", "L2 and R2", NULL,
 	  "Fast-Forward: hold to fast-forward. Fast-Forward Toggle: press to start, press again to stop, for "
 	  "devices without stick clicks. Turbo L and R (GBA games): turbo L and R instead. No fast-forward in "
-	  "netplay. Off: no fast-forward or turbo; can still change screen layouts in a link.",
+	  "netplay. Off: disables trigger fast-forward and turbo; L3 and link screen-layout controls stay "
+	  "available.",
 	  NULL, "input", { { "fast forward", "Fast-Forward" }, { "toggle", "Fast-Forward Toggle" }, { "turbo", "Turbo L and R" }, { "off", "Off" }, { NULL, NULL } }, "fast forward" },
 	{ "armgba_l3_button", "L3 Button", NULL,
 	  "Fast-Forward Toggle: click to start, click again to stop. Soft Reset: hold half a second to press A "
