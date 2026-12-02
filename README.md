@@ -298,6 +298,11 @@ shadows and subpixels to reduce per-pixel work and texture reads. Their grid use
 coverage to smooth lines at non-integer scales, and compensates brightness using average gap coverage.
 They are a lighter visual approximation, not a pixel-identical substitute.
 
+The `.slangp` `*-fast` presets use the full ghosting pass and a smaller grid shader. They keep
+linear-light ghosting, brightness compensation and the full grid's gap placement, while omitting
+subpixels and pixel shadows. The grid calculates its constant gap color and average coverage per
+vertex instead of per output pixel. The full-quality presets and shaders are unchanged.
+
 The full GPU grid puts each gap on the output pixel edge where one pixel gives way to the next, as
 Fit Screen does, so every gap is drawn alike at any size. Both grids are at full strength from 3x,
 and fade out towards 1x, where a gap is under a pixel wide.
