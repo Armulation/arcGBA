@@ -36,7 +36,7 @@ interrupts, DMA, timers and what's on screen all happen when they would on the h
 
 | Button | Game Boy Advance | Game Boy, Game Boy Color |
 | --- | --- | --- |
-| L2, R2 (held) | Fast-forward, up to RetroArch's Maximum Run Speed (with L2 and R2 set to Fast-Forward Toggle, a press turns it on until the next); turbo L, turbo R, with L2 and R2 set to Turbo L and R; or nothing when set to Off | Fast-forward (or its toggle); or nothing when set to Off |
+| L2, R2 | L2/R2 Action selects fast-forward (hold or toggle), turbo L/R, or Off | Fast-forward (hold or toggle), or Off |
 | X, Y (held) | Turbo A, turbo B | Same |
 | L3 | Fast-forward on and off; L3 Button can make it a soft reset instead (held half a second: A + B + Select + Start) | Same |
 | R3 | The cheat cartridge's button, with one | The cheat cartridge's button, with one; otherwise the contrast back to 50% |
@@ -46,6 +46,9 @@ interrupts, DMA, timers and what's on screen all happen when they would on the h
 | Right stick up, down | Sunlight up, down (solar sensor games) | Contrast up, down (original Game Boy screens) |
 | L, R, Start (held 1 s) | Restart that player's console (the Restart Combo option) | Same |
 
+Fast-forward follows RetroArch's Maximum Run Speed. With L3 Button set to Fast-Forward Toggle,
+L3 and the triggers share the same toggle.
+
 The tilt stick is the left stick by default. Tilt Control moves it to the right stick or the D-pad;
 L flicks a Game Boy tilt cartridge, whatever tilts it. Device Motion tilts the cartridge with the
 device itself, where the frontend passes its motion sensors on (RetroArch on Android, and the
@@ -54,8 +57,10 @@ reading level, and a quick flick counts as one, and the gyro cartridge turns wit
 netplay, or with no readings, the left stick tilts instead. If tilting goes the wrong way, Device Motion Sensor Rotation
 turns the sensor to match the screen: usually 0° in the standalone app, often 90° in RetroArch.
 
-With the consoles of a link on one device, R2 changes how the screens are shown. L2 fast-forwards (unless the L2/R2 setting is Off) or
-changes the layout back, as the L2 Button option says; in netplay, L2 always changes it back. Each
+With linked consoles on one device, R2 selects the next screen layout. L2 fast-forwards or selects
+the previous layout, as L2 Link Action specifies. L2/R2 Action's Off disables only fast-forward;
+Turbo L/R replaces both link buttons with turbo shoulders in GBA games. In netplay, L2 selects the
+previous layout unless Turbo L/R is active. Each
 device in netplay shows the screens its own way, changed by its own player's R2. RetroArch 1.22.2
 and older don't tell the core which player is on a device, so there the host follows player 1 and
 other devices follow player 2, unless Screen Layout Control names the player. Show Player Numbers
@@ -133,7 +138,7 @@ standalone frontend shows as one page with headers.
 | | Direct Sound A, Direct Sound B (with Channel Selection) | Game Boy Advance | On, Off |
 | Input | Left Stick as D-Pad | Both | On, Off |
 | | Turbo Button Period | Both | 4 to 120 frames, 4 by default |
-| | L2 and R2 | Both | Fast-Forward (held), Fast-Forward Toggle (a press until the next, for handhelds without stick clicks; L3's toggle turns the same fast-forward on and off), Turbo L and R (Game Boy Advance; for handhelds without stick clicks; L2 and R2 then don't fast-forward or change screen layouts), Off (L3 and link screen-layout controls stay available) |
+| | L2/R2 Action | Both | Fast-Forward (Hold), Fast-Forward (Toggle), Turbo L/R (GBA), Off. Off leaves L3 and link screen-layout controls available. |
 | | L3 Button | Both | Fast-Forward Toggle, Soft Reset (Hold), Off; L3 stays a combo's or the cheat cartridge's button when it's one |
 | | Tilt Control | Both | Left Stick, Right Stick, D-Pad, Device Motion |
 | | Device Motion Sensor Rotation (with Device Motion) | Both | 0°, 90°, 180°, 270° |
@@ -150,7 +155,7 @@ standalone frontend shows as one page with headers.
 | | Game Boy Printer | Game Boy | Off, On (Link Mode Off) |
 | | Dolphin Address | Game Boy Advance | Find on the Network, This Device (GameCube) |
 | Link: Screens and Controllers | Screen Layout | Both | Side by Side, Top and Bottom, Player 1 Only to Player 4 Only (Together) |
-| | L2 Button | Both | Fast-Forward, Previous Layout (Together; outside netplay) |
+| | L2 Link Action | Both | Fast-Forward, Previous Layout (Together; outside netplay). Choices overridden by L2/R2 Action are marked Disabled. |
 | | Screen Layout Control | Both | Auto, Player 1 to Player 4 (Together) |
 | | Switch Controller Combo | Both | Start + L2 + R2, L + R + A + B, L3 + R3, Start + L3, Start + R3, Off; while Start is held, L2 and R2 only switch, and the stick clicks it uses always do |
 | | Show Player Numbers | Both | Off, On (default) (Together) |
@@ -454,7 +459,7 @@ devices as Link Mode says:
 In Off and Together, each controller on a device is a player, in order, up to the session's number
 of players. In Separate, each device is one player. What the stick clicks and combos do (L3 Button,
 Restart Combo, and a cheat cartridge's Cheat Cartridge Button and Cheat Cartridge Button Press), the
-turbo buttons (Turbo Button Period, and L2 and R2 as Turbo L and R) and the CPU Clock are the host's
+turbo buttons (Turbo Button Period, and L2/R2 Action's Turbo L/R) and the CPU Clock are the host's
 as the session starts, so every device runs them alike. Changing them during a session does nothing,
 on the host's device too; a device's own settings apply again when it loads a game.
 

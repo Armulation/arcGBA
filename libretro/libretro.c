@@ -245,7 +245,7 @@ static int screens;
 static int screensOption = -1;
 // Off disables trigger fast-forward and turbo, leaving link screen-layout controls available.
 static bool triggersOff;
-// The L2 Button option: fast-forward, or the previous screen layout.
+// The L2 Link Action option: fast-forward, or the previous screen layout.
 static bool l2FastForward = true;
 // L2 and R2 as Turbo L and R (Game Boy Advance): then they only press them, with no fast-forward or
 // screen layouts.
@@ -787,21 +787,27 @@ static void showButtons(void) {
 		BUTTON(RETRO_DEVICE_JOYPAD, 0, RETRO_DEVICE_ID_JOYPAD_L2, "Turbo L");
 		BUTTON(RETRO_DEVICE_JOYPAD, 0, RETRO_DEVICE_ID_JOYPAD_R2, "Turbo R");
 	} else if (togetherRunning()) {
-		BUTTON(RETRO_DEVICE_JOYPAD, 0, RETRO_DEVICE_ID_JOYPAD_L2, !l2FastForward
-			? "Previous Layout"
-			: triggersOff
-				? "Off (Previous Layout in Netplay)"
-				: triggersToggle
-					? "Fast-Forward Toggle (Previous Layout in Netplay)"
-					: "Fast-Forward (Previous Layout in Netplay)"
-		);
+		const char* name;
+		if (!l2FastForward) {
+			name = "Previous Layout";
+		} else if (triggersOff) {
+			name = "Off (Previous Layout in Netplay)";
+		} else if (triggersToggle) {
+			name = "Fast-Forward Toggle (Previous Layout in Netplay)";
+		} else {
+			name = "Fast-Forward (Previous Layout in Netplay)";
+		}
+		BUTTON(RETRO_DEVICE_JOYPAD, 0, RETRO_DEVICE_ID_JOYPAD_L2, name);
 		BUTTON(RETRO_DEVICE_JOYPAD, 0, RETRO_DEVICE_ID_JOYPAD_R2, "Next Screens");
 	} else {
-		const char *name = triggersOff
-			? "Off"
-			: triggersToggle
-				? "Fast-Forward Toggle"
-				: "Fast-Forward";
+		const char* name;
+		if (triggersOff) {
+			name = "Off";
+		} else if (triggersToggle) {
+			name = "Fast-Forward Toggle";
+		} else {
+			name = "Fast-Forward";
+		}
 		BUTTON(RETRO_DEVICE_JOYPAD, 0, RETRO_DEVICE_ID_JOYPAD_L2, name);
 		BUTTON(RETRO_DEVICE_JOYPAD, 0, RETRO_DEVICE_ID_JOYPAD_R2, name);
 	}
@@ -1211,7 +1217,7 @@ static void readOptions(void) {
 			announceGeometry();
 		}
 	}
-	bool const triggers = optionIs("armgba_l2_r2", "turbo");
+	bool const turbo = optionIs("armgba_l2_r2", "turbo");
 	bool const toggle = optionIs("armgba_l2_r2", "toggle");
 	bool const off = optionIs("armgba_l2_r2", "off");
 	if (toggle != triggersToggle || off != triggersOff) {
@@ -1229,8 +1235,8 @@ static void readOptions(void) {
 	int const l3 = optionChoice("armgba_l3_button", l3Choices, COUNT(l3Choices), L3_FAST_FORWARD);
 	int const restart = optionChoice("armgba_restart_buttons", restartChoices, COUNT(restartChoices), RESTART_L_R_START);
 	// In netplay, the host's (see retro_unserialize)
-	if (!netplaySeen && (triggers != turboOnTriggers || l3 != l3Button || restart != restartButtons)) {
-		turboOnTriggers = triggers;
+	if (!netplaySeen && (turbo != turboOnTriggers || l3 != l3Button || restart != restartButtons)) {
+		turboOnTriggers = turbo;
 		l3Button = l3;
 		restartButtons = restart;
 		if (gba || gameBoy) {
@@ -4512,7 +4518,7 @@ static void hintSharedControls(void) {
 }
 
 // L2 or R2 held fast-forwards at RetroArch's maximum run speed; with the consoles here only L2, as
-// the L2 Button option says, or not with L2 and R2 set to Turbo L and R; or by L3's Fast-Forward
+// the L2 Link Action option says, or not with L2/R2 Action set to Turbo L/R; or by L3's Fast-Forward
 // Toggle. Not in netplay, where the other consoles would wait.
 static bool fastForwardHeld;
 

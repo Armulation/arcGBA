@@ -10,21 +10,35 @@
 #define CHECK(test, message) do { if (!(test)) { fprintf(stderr, "FAIL: %s\n", message); exit(1); } ++checks; } while (0)
 static const struct retro_core_option_v2_definition* definitions;
 static const char* triggers = "fast forward";
+static const char* linkAction = "fast forward";
+static bool (*updateDisplay)(void);
 static bool updated, fast, netplay;
 static uint16_t buttons;
 static unsigned checks, width, height;
 static char l2Label[96];
+static char frontendLinkLabels[2][64];
 
 static bool environment(unsigned command, void* data) {
 	switch (command) {
 	case RETRO_ENVIRONMENT_GET_CORE_OPTIONS_VERSION: *(unsigned*) data = 2; return true;
-	case RETRO_ENVIRONMENT_SET_CORE_OPTIONS_V2: definitions = ((struct retro_core_options_v2*) data)->definitions; return true;
+	case RETRO_ENVIRONMENT_SET_CORE_OPTIONS_V2:
+		definitions = ((struct retro_core_options_v2*) data)->definitions;
+		// Frontends copy the labels; changing the core's pointers alone cannot update their menus.
+		for (const struct retro_core_option_v2_definition* d = definitions; d->key; ++d) {
+			if (!strcmp(d->key, "armgba_link_l2")) {
+				for (unsigned i = 0; i < 2; ++i) snprintf(frontendLinkLabels[i], sizeof(frontendLinkLabels[i]), "%s", d->values[i].label);
+			}
+		}
+		return true;
+	case RETRO_ENVIRONMENT_SET_CORE_OPTIONS_UPDATE_DISPLAY_CALLBACK:
+		updateDisplay = ((struct retro_core_options_update_display_callback*) data)->callback; return true;
 	case RETRO_ENVIRONMENT_GET_SYSTEM_DIRECTORY:
 	case RETRO_ENVIRONMENT_GET_SAVE_DIRECTORY: *(const char**) data = "/tmp"; return true;
 	case RETRO_ENVIRONMENT_GET_VARIABLE: {
 		struct retro_variable* v = data;
 		v->value = NULL;
 		if (!strcmp(v->key, "armgba_l2_r2")) v->value = triggers;
+		else if (!strcmp(v->key, "armgba_link_l2")) v->value = linkAction;
 		else if (!strcmp(v->key, "armgba_skip_bios")) v->value = "enabled";
 		else if (!strcmp(v->key, "armgba_bios")) v->value = "open-source";
 		else if (!strcmp(v->key, "armgba_cpu_core")) v->value = "interpreter";
@@ -65,19 +79,53 @@ static int16_t input(unsigned port, unsigned device, unsigned index, unsigned id
 	return id == RETRO_DEVICE_ID_JOYPAD_MASK ? (int16_t) buttons : id < 16 && (buttons >> id & 1);
 }
 static void frame(uint16_t held) { buttons = held; retro_run(); }
-static void setTriggers(const char* value) { triggers = value; updated = true; frame(0); }
+static void setTriggers(const char* value) {
+	triggers = value; updated = true;
+	if (updateDisplay) updateDisplay();
+	frame(0);
+}
+
+static const struct retro_core_option_v2_definition* definition(const char* key) {
+	for (const struct retro_core_option_v2_definition* d = definitions; d && d->key; ++d) {
+		if (!strcmp(d->key, key)) return d;
+	}
+	CHECK(false, "expected option definition");
+	return NULL;
+}
+
+static void checkLinkLabels(const char* fastLabel, const char* layoutLabel) {
+	const struct retro_core_option_v2_definition* d = definition("armgba_link_l2");
+	CHECK(!strcmp(d->values[0].label, fastLabel), "link fast-forward choice explains its availability");
+	CHECK(!strcmp(d->values[1].label, layoutLabel), "link previous-layout choice explains its availability");
+	CHECK(!strcmp(frontendLinkLabels[0], fastLabel), "frontend receives the refreshed fast-forward label");
+	CHECK(!strcmp(frontendLinkLabels[1], layoutLabel), "frontend receives the refreshed layout label");
+	CHECK(!strcmp(d->values[0].value, "fast forward") && !strcmp(d->values[1].value, "previous screens") &&
+	      !strcmp(d->default_value, "fast forward"), "link config values and default remain compatible");
+}
 
 static void singleConsole(const struct retro_game_info* game, bool advance) {
 	const uint16_t l2 = 1 << RETRO_DEVICE_ID_JOYPAD_L2, r2 = 1 << RETRO_DEVICE_ID_JOYPAD_R2, l3 = 1 << RETRO_DEVICE_ID_JOYPAD_L3;
 	triggers = "fast forward";
 	CHECK(retro_load_game(game), "load generated single-console ROM");
+	const struct retro_core_option_v2_definition* d = definition("armgba_l2_r2");
+	CHECK(!strcmp(d->desc, "L2/R2 Action"), "trigger option names the action being chosen");
+	const char* values[] = { "fast forward", "toggle", "turbo", "off" };
+	const char* labels[] = { "Fast-Forward (Hold)", "Fast-Forward (Toggle)", "Turbo L/R", "Off" };
+	for (unsigned i = 0; i < 4; ++i) {
+		CHECK(!strcmp(d->values[i].value, values[i]) && !strcmp(d->values[i].label, labels[i]),
+		      "new menu labels preserve existing saved trigger values");
+	}
+	CHECK(!strcmp(d->default_value, "fast forward"), "default trigger action remains unchanged");
+	checkLinkLabels("Fast-Forward", "Previous Layout");
 	frame(l2); CHECK(fast, "L2 hold starts fast-forward");
 	frame(0); CHECK(!fast, "releasing L2 stops fast-forward");
 	frame(r2); CHECK(fast, "R2 hold starts fast-forward");
 	setTriggers("off"); frame(l2 | r2); CHECK(!fast, "Off disables held triggers immediately");
+	checkLinkLabels("Fast-Forward (Disabled)", "Previous Layout");
 	frame(0); frame(l3); CHECK(fast, "L3 can start fast-forward with triggers Off");
 	frame(0); frame(l3); CHECK(!fast, "L3 can stop fast-forward with triggers Off"); frame(0);
 	setTriggers("toggle"); frame(r2); frame(0); CHECK(fast, "trigger toggle stays on after release");
+	checkLinkLabels("Fast-Forward", "Previous Layout");
 	setTriggers("off"); CHECK(!fast, "Off clears fast-forward latched by a trigger");
 	setTriggers("fast forward"); frame(l3); frame(0); CHECK(fast, "L3 latch starts in hold mode");
 	setTriggers("off"); CHECK(fast, "disabling triggers preserves L3's active latch");
@@ -90,6 +138,7 @@ static void singleConsole(const struct retro_game_info* game, bool advance) {
 	frame(l3); frame(0); frame(r2); frame(0); CHECK(!fast, "a trigger stops an L3-owned latch");
 	if (advance) {
 		setTriggers("turbo"); bool pressed = false;
+		checkLinkLabels("Fast-Forward (Disabled)", "Previous Layout (Disabled)");
 		for (unsigned i = 0; i < 8; ++i) {
 			frame(l2 | r2);
 			const uint8_t* ram = retro_get_memory_data(RETRO_MEMORY_SYSTEM_RAM);
@@ -103,6 +152,9 @@ static void singleConsole(const struct retro_game_info* game, bool advance) {
 			const uint8_t* ram = retro_get_memory_data(RETRO_MEMORY_SYSTEM_RAM);
 			CHECK((ram[1] & 3) == 3 && !fast, "Off also disables trigger shoulder turbo");
 		}
+	} else {
+		setTriggers("turbo");
+		checkLinkLabels("Fast-Forward", "Previous Layout");
 	}
 	frame(0); retro_unload_game(); CHECK(!fast, "unloading clears fast-forward");
 	printf("PASS: %s trigger, L3 and mode-change controls\n", advance ? "GBA" : "GB");
@@ -127,7 +179,17 @@ int main(void) {
 	struct retro_game_info linked[] = { games[0], games[0] };
 	CHECK(retro_load_game_special(2, linked, 2), "load generated linked GBA ROMs"); frame(0);
 	setTriggers("fast forward"); setTriggers("off");
+	checkLinkLabels("Fast-Forward (Disabled)", "Previous Layout");
 	CHECK(strstr(l2Label, "Previous Layout in Netplay"), "Off's L2 label explains the netplay layout action");
+	linkAction = "previous screens"; updated = true;
+	if (updateDisplay) updateDisplay();
+	frame(0); unsigned localWidth = width, localHeight = height;
+	frame(1 << RETRO_DEVICE_ID_JOYPAD_L2);
+	CHECK(width != localWidth || height != localHeight, "Off leaves the local Previous Layout choice functional");
+	frame(0); frame(1 << RETRO_DEVICE_ID_JOYPAD_R2); frame(0);
+	setTriggers("fast forward"); setTriggers("off");
+	CHECK(!strcmp(linkAction, "previous screens") && !strcmp(l2Label, "Previous Layout"),
+	      "refreshing labels preserves the selected link action");
 	netplay = true;
 	size_t size = retro_serialize_size(); void* state = malloc(size);
 	CHECK(state && retro_serialize(state, size), "simulate frontend requesting a netplay rollback state"); free(state);

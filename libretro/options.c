@@ -383,15 +383,13 @@ static struct retro_core_option_v2_definition optionDefinitions[] = {
 	  "The left stick presses the D-pad too, unless it tilts a motion sensor cartridge. Off: the game ignores the left stick, except to tilt.", NULL, "input",
 	  { { "disabled", "Off" }, { "enabled", "On" }, { NULL, NULL } }, "enabled" },
 	{ "armgba_turbo_period", "Turbo Button Period", NULL,
-	  "Frames per turbo press: X/Y for A/B, and L2/R2 for L/R in GBA games when L2 and R2 are Turbo L and "
-	  "R.", NULL, "input",
+	  "Frames per turbo press: X/Y for A/B, and L2/R2 for L/R in GBA games when L2/R2 Action is Turbo L/R.",
+	  NULL, "input",
 	  { { NULL, NULL } }, "4" },
-	{ "armgba_l2_r2", "L2 and R2", NULL,
-	  "Fast-Forward: hold to fast-forward. Fast-Forward Toggle: press to start, press again to stop, for "
-	  "devices without stick clicks. Turbo L and R (GBA games): turbo L and R instead. No fast-forward in "
-	  "netplay. Off: disables trigger fast-forward and turbo; L3 and link screen-layout controls stay "
-	  "available.",
-	  NULL, "input", { { "fast forward", "Fast-Forward" }, { "toggle", "Fast-Forward Toggle" }, { "turbo", "Turbo L and R" }, { "off", "Off" }, { NULL, NULL } }, "fast forward" },
+	{ "armgba_l2_r2", "L2/R2 Action", NULL,
+	  "Choose the triggers' action. Off disables trigger fast-forward and turbo. L3 and link screen-layout "
+	  "controls remain available. Turbo L/R applies to GBA games. Fast-forward is unavailable in netplay.",
+	  NULL, "input", { { "fast forward", "Fast-Forward (Hold)" }, { "toggle", "Fast-Forward (Toggle)" }, { "turbo", "Turbo L/R" }, { "off", "Off" }, { NULL, NULL } }, "fast forward" },
 	{ "armgba_l3_button", "L3 Button", NULL,
 	  "Fast-Forward Toggle: click to start, click again to stop. Soft Reset: hold half a second to press A "
 	  "+ B + Select + Start. L3 stays with a Restart or Switch Controller Combo, or the cheat cartridge's "
@@ -449,8 +447,9 @@ static struct retro_core_option_v2_definition optionDefinitions[] = {
 	  "How the screens are arranged. R2 changes it while playing.", NULL, "link_screens",
 	  { { "side by side", "Side by Side" }, { "top and bottom", "Top and Bottom" }, { "player 1", "Player 1 Only" }, { "player 2", "Player 2 Only" }, { "player 3", "Player 3 Only" }, { "player 4", "Player 4 Only" }, { NULL, NULL } },
 	  "side by side" },
-	{ "armgba_link_l2", "L2 Button", NULL,
-	  "Outside netplay, L2 fast-forwards (unless L2/R2 setting is Off) or goes back a layout. In netplay it always goes back.",
+	{ "armgba_link_l2", "L2 Link Action", NULL,
+	  "Choose L2's action in a local link. L2/R2 Action's Off disables fast-forward; Turbo L/R also disables "
+	  "layout changes in GBA games. In netplay, L2 selects the previous layout unless Turbo L/R is active.",
 	  NULL, "link_screens", { { "fast forward", "Fast-Forward" }, { "previous screens", "Previous Layout" }, { NULL, NULL } }, "fast forward" },
 	{ "armgba_r2_follows", "Screen Layout Control", NULL,
 	  "In netplay, whose L2 and R2 change this device's screens. Auto: this device's player.",
@@ -578,9 +577,23 @@ bool adapterWanted(int count) {
 
 // Hides the options that do nothing for the game and Link Mode. RetroArch calls it when an option
 // changes, before the core has read it, so it reads the options itself; returns whether that changed
-// which are shown.
+// their labels or which are shown.
 bool showOptions(void) {
 	bool const advance = gba && !gameBoy;
+	// Keep the saved choices intact while explaining when the trigger action overrides them.
+	struct retro_core_option_v2_definition* const l2 = optionDefinition("armgba_link_l2");
+	bool const turbo = advance && optionIs("armgba_l2_r2", "turbo");
+	const char* const fastLabel = turbo || optionIs("armgba_l2_r2", "off") ? "Fast-Forward (Disabled)" : "Fast-Forward";
+	const char* const layoutLabel = turbo ? "Previous Layout (Disabled)" : "Previous Layout";
+	bool changed = strcmp(l2->values[0].label, fastLabel) || strcmp(l2->values[1].label, layoutLabel);
+	if (changed) {
+		l2->values[0].label = fastLabel;
+		l2->values[1].label = layoutLabel;
+		if (coreOptions) {
+			environment(RETRO_ENVIRONMENT_SET_CORE_OPTIONS_V2, coreOptions);
+			optionsShownSet = false;
+		}
+	}
 	int const devices = advance ? gba->gpio.devices : 0;
 	bool const together = togetherWanted();
 	bool const linked = together || separateWanted();
@@ -698,7 +711,6 @@ bool showOptions(void) {
 	};
 	enum { OPTIONS = COUNT(options) };
 	_Static_assert(OPTIONS <= COUNT(optionsShown), "optionsShown has room for every option shown and hidden here");
-	bool changed = false;
 	for (int i = 0; i < OPTIONS; ++i) {
 		if (!optionsShownSet || optionsShown[i] != options[i].shown) {
 			optionsShown[i] = options[i].shown;
