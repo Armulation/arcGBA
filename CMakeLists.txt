@@ -164,7 +164,12 @@ target_link_libraries(armgba_libretro armgba armgb retro-archive m z)
 # A toolchain file may leave C++ without an optimisation level
 target_compile_options(armgba_libretro PRIVATE -O2)
 set_target_properties(armgba_libretro PROPERTIES PREFIX "")
-target_link_options(armgba_libretro PRIVATE -Wl,--version-script=${CMAKE_CURRENT_SOURCE_DIR}/libretro/link.T -Wl,--no-undefined)
+if(APPLE)
+	# macOS ld64 uses *.exp files instead of GNU version scripts
+	target_link_options(armgba_libretro PRIVATE -Wl,-exported_symbols_list,${CMAKE_CURRENT_SOURCE_DIR}/libretro/link.exp)
+else()
+	target_link_options(armgba_libretro PRIVATE -Wl,--version-script=${CMAKE_CURRENT_SOURCE_DIR}/libretro/link.T -Wl,--no-undefined)
+endif()
 
 # Generated ROM/patch fixtures exercise the public loading API, including in-memory frontends.
 if(UNIX AND NOT ANDROID)
