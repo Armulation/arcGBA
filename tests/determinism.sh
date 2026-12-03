@@ -1,6 +1,6 @@
 #!/bin/bash
 # Checks that the core is deterministic however it is run: for every game in a list, the recompiler
-# against the exact CPU every frame (gamecmp PAIR=ref-maggba), with the renderer's threads as well as
+# against the exact CPU every frame (gamecmp PAIR=ref-armgba), with the renderer's threads as well as
 # without; every frame's picture and sound the same with the renderer's two threads and the mixer's
 # thread as without them (bench BENCH_FRAMES); and, given a second build, the same as that build's.
 #
@@ -29,18 +29,18 @@ check() {
 	for run in "1 1" "0 2" "1 3 threaded"; do
 		set -- $run
 		local env=()
-		[ "$3" = threaded ] && env=(MAGGBA_THREADED=1 MAGGBA_WORKERS2=1)
+		[ "$3" = threaded ] && env=(ARMGBA_THREADED=1 ARMGBA_WORKERS2=1)
 		local res
-		res=$(env PAIR=ref-maggba "${env[@]}" "$build/gamecmp" "$bios" "$rom" "$frames" "$1" "$2" 2>&1 | grep -v '^GBA\|^Status' | head -1)
+		res=$(env PAIR=ref-armgba "${env[@]}" "$build/gamecmp" "$bios" "$rom" "$frames" "$1" "$2" 2>&1 | grep -v '^GBA\|^Status' | head -1)
 		case "$res" in
 		*"frames match"*) r="$r ok" ;;
 		*) r="$r DIFF(skip $1 seed $2${3:+ $3}: $res)" ;;
 		esac
 	done
 	# Every frame's picture and sound: alone, with the threads, and in the other build.
-	BENCH_HASH=1 BENCH_FRAMES="$out/$n.a" "$build/bench" maggba "$bios" "$rom" "$frames" > /dev/null 2>&1
-	BENCH_HASH=1 BENCH_FRAMES="$out/$n.t" MAGGBA_THREADED=1 MAGGBA_WORKERS2=1 MAGGBA_AUDIO_THREAD=1 \
-		"$build/bench" maggba "$bios" "$rom" "$frames" > /dev/null 2>&1
+	BENCH_HASH=1 BENCH_FRAMES="$out/$n.a" "$build/bench" armgba "$bios" "$rom" "$frames" > /dev/null 2>&1
+	BENCH_HASH=1 BENCH_FRAMES="$out/$n.t" ARMGBA_THREADED=1 ARMGBA_WORKERS2=1 ARMGBA_AUDIO_THREAD=1 \
+		"$build/bench" armgba "$bios" "$rom" "$frames" > /dev/null 2>&1
 	same() {
 		if [ ! -s "$out/$n.a" ]; then
 			r="$r NOFRAMES"
@@ -52,7 +52,7 @@ check() {
 	}
 	same threads "$out/$n.t"
 	if [ -n "$other" ]; then
-		BENCH_HASH=1 BENCH_FRAMES="$out/$n.b" "$other/bench" maggba "$bios" "$rom" "$frames" > /dev/null 2>&1
+		BENCH_HASH=1 BENCH_FRAMES="$out/$n.b" "$other/bench" armgba "$bios" "$rom" "$frames" > /dev/null 2>&1
 		same other-build "$out/$n.b"
 	fi
 	echo "$game:$r" > "$out/$n.sum"

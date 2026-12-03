@@ -3,8 +3,8 @@
  * This Source Code Form is subject to the terms of the Mozilla Public
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
-#ifndef MAGGBA_LIBRETRO_LCD_H
-#define MAGGBA_LIBRETRO_LCD_H
+#ifndef ARMGBA_LIBRETRO_LCD_H
+#define ARMGBA_LIBRETRO_LCD_H
 
 // The loaded console's screen, for the LCD grid: the gaps between its pixels and the shadow its pixels
 // cast, which the standalone frontend draws on the GPU and the core can draw into a larger picture.

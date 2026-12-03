@@ -7,8 +7,8 @@
 // The instruction fetch and what it needs from bus.c, inline, for the table-driven CPU (lean.c) to
 // fetch without a call; bus.c's busFetch, busCycles and busTick are these.
 
-#ifndef MAGGBA_BUS_INLINE_H
-#define MAGGBA_BUS_INLINE_H
+#ifndef ARMGBA_BUS_INLINE_H
+#define ARMGBA_BUS_INLINE_H
 
 #include "gba.h"
 #include "cpu/jit-internal.h"

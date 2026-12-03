@@ -980,7 +980,7 @@ void linkSetSaveHook(void (*arrived)(const char*, const uint8_t*, size_t, const 
 
 void linkSetNetplay(bool on) {
 	static const struct retro_netpacket_callback callbacks = {
-		start, receive, stop, sessionPoll, connected, disconnected, "magGBA link 3",
+		start, receive, stop, sessionPoll, connected, disconnected, "armGBA link 3",
 	};
 	environment(RETRO_ENVIRONMENT_SET_NETPACKET_INTERFACE, on ? (void*) &callbacks : NULL);
 }

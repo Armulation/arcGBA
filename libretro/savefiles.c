@@ -36,8 +36,8 @@ static int saveFolders(const char* gamePath, const char* saveDirectory, char out
 	if (saveDirectory && *saveDirectory) {
 		const char* last = strrchr(folder, '/');
 		const char* folderName = last ? last + 1 : folder;
-		snprintf(out[count++], 4096, "%s/magGBA", saveDirectory);
-		snprintf(out[count++], 4096, "%s/%s/magGBA", saveDirectory, folderName);
+		snprintf(out[count++], 4096, "%s/armGBA", saveDirectory);
+		snprintf(out[count++], 4096, "%s/%s/armGBA", saveDirectory, folderName);
 		snprintf(out[count++], 4096, "%s/%s", saveDirectory, folderName);
 		snprintf(out[count++], 4096, "%s", saveDirectory);
 	}
@@ -199,7 +199,7 @@ void saveFilePath(const char* gamePath, const char* suffix, const char* extensio
 	snprintf(out, outSize, "%s/%s%s.%s", folders[found], name, suffix, extension);
 }
 
-static void maggbaSavePath(const char* gamePath, const char* within, const char* extension, const char* saveDirectory, char* out,
+static void armgbaSavePath(const char* gamePath, const char* within, const char* extension, const char* saveDirectory, char* out,
                            size_t outSize) {
 	char folder[4096];
 	if (saveDirectory && *saveDirectory) {
@@ -209,14 +209,14 @@ static void maggbaSavePath(const char* gamePath, const char* within, const char*
 	}
 	char name[1024];
 	gameName(gamePath, name, sizeof(name));
-	snprintf(out, outSize, "%s/magGBA/%s%s.%s", folder, within, name, extension);
+	snprintf(out, outSize, "%s/armGBA/%s%s.%s", folder, within, name, extension);
 }
 
 void playerSaveFilePath(const char* gamePath, int player, const char* extension, const char* saveDirectory, char* out,
                           size_t outSize) {
 	char within[32];
 	snprintf(within, sizeof(within), "Player %d/", player + 1);
-	maggbaSavePath(gamePath, within, extension, saveDirectory, out, outSize);
+	armgbaSavePath(gamePath, within, extension, saveDirectory, out, outSize);
 }
 
 // The folder a game's saves go in, following where player 1's game keeps its own:
@@ -252,7 +252,7 @@ void remoteSaveFilePath(const char* gamePath, int player, const char* extension,
 	snprintf(within, sizeof(within), "Remote/Player %d/", player + 1);
 	char folder[4096];
 	gameSaveFolder(gamePath, firstPath, saveDirectory, folder, sizeof(folder));
-	maggbaSavePath(gamePath, within, extension, folder, out, outSize);
+	armgbaSavePath(gamePath, within, extension, folder, out, outSize);
 }
 
 void makeFolders(const char* filePath) {

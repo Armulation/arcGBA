@@ -5,7 +5,7 @@
 
 #include "megaduck_laptop_periph.h"
 
-// magGBA: no preview window; a finished page is saved as magGBA saves the Game Boy Printer's
+// armGBA: no preview window; a finished page is saved as armGBA saves the Game Boy Printer's
 #define MD_printer_preview_init(w, h) ((void) 0)
 #define MD_printer_preview_update(w, h, image) ((void) 0)
 
@@ -76,7 +76,7 @@ typedef struct {
     int      cache_count;
     int      cache_used;
     int      tile_row_packet_count;
-    bool     unsaved;  // magGBA: tiles printed since the page was last saved
+    bool     unsaved;  // armGBA: tiles printed since the page was last saved
     uint8_t  tile_cache[ER_TILE_CACHE_SZ];
     uint8_t  image[PRINTER_WIDTH_PX * PRINTER_HEIGHT_PX];
 
@@ -378,7 +378,7 @@ void MD_printer_process_buf(GB_megaduck_laptop_t * periph) {
 }
 
 
-// magGBA: saves a job that ended before the page filled, which SameDuck leaves in its preview
+// armGBA: saves a job that ended before the page filled, which SameDuck leaves in its preview
 // window: on the next printer init, or once the printer has been idle for a while.
 void MD_printer_flush(void) {
     if (printer.unsaved)

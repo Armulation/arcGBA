@@ -6,7 +6,7 @@
 // Mooneye result (Fibonacci registers after LD B,B, or all 0x42), and a hash of the last frame.
 // env: SHOT=file.pgm saves the last frame (shades 0-3, or the Color's 15-bit values scaled).
 #include "gb.h"
-#include "../libretro/maggba-boot.h"
+#include "../libretro/armgba-boot.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -81,9 +81,9 @@ int main(int argc, char** argv) {
 	enum GBModel model = argc > 3 && !strcmp(argv[3], "cgb") ? GB_MODEL_CGB : argc > 3 && !strcmp(argv[3], "agb") ? GB_MODEL_AGB
 	                   : getenv("POCKET") ? GB_MODEL_MGB : GB_MODEL_DMG;
 	static struct GB gb;
-	// magGBA's own boot ROMs, unless NOBOOT is set.
+	// armGBA's own boot ROMs, unless NOBOOT is set.
 	if (!getenv("NOBOOT")) {
-		gb.boot = model == GB_MODEL_CGB ? maggba_cgb_boot : model == GB_MODEL_AGB ? maggba_agb_boot : model == GB_MODEL_MGB ? maggba_mgb_boot : maggba_dmg_boot;
+		gb.boot = model == GB_MODEL_CGB ? armgba_cgb_boot : model == GB_MODEL_AGB ? armgba_agb_boot : model == GB_MODEL_MGB ? armgba_mgb_boot : armgba_dmg_boot;
 		gb.bootSize = model >= GB_MODEL_CGB ? 0x900 : 256;
 	}
 	if (!gbLoad(&gb, rom, padded, model)) {

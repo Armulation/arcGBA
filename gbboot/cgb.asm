@@ -1,5 +1,5 @@
-; magGBA's boot ROM for the Game Boy Color, and with MODEL_AGB the Game Boy Advance: 2,048 bytes at
-; $0000-$00FF and $0200-$08FF, as their own. "MAGGBC" appears in place from left to right, each
+; armGBA's boot ROM for the Game Boy Color, and with MODEL_AGB the Game Boy Advance: 2,048 bytes at
+; $0000-$00FF and $0200-$08FF, as their own. "ARMGBC" appears in place from left to right, each
 ; column coming in yellow, red, magenta and green, then blue; a chime plays, and the game starts with
 ; the machine as Nintendo's leaves it, an original Game Boy game in the colours Nintendo's gives it.
 
@@ -355,8 +355,8 @@ Main:
 	cp $80 | (48 + 2)
 	jr nz, .colours
 	; The title's tiles in place, in BG palette 0 (all white) until they come in: down each column,
-	; from the one cgbdata.py starts at (ROTATED), round to the one before it.
-	DEF FIRST_TILE EQU BG_TILE + (TITLE_COLUMNS - ROTATED) * TITLE_ROWS / 8
+	; from the fourth, the first three last.
+	DEF FIRST_TILE EQU BG_TILE + (TITLE_COLUMNS - SKIPPED) * TITLE_ROWS / 8
 	ld hl, TITLE_MAP
 	ld c, FIRST_TILE
 .titleRow
