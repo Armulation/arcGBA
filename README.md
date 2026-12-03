@@ -4,7 +4,7 @@ A Game Boy Advance, Game Boy, Game Boy Color and Mega Duck libretro core for low
 
 magGBA builds on other projects. Parts of its Game Boy Advance side come from mGBA (Jeffrey Pfau and
 contributors), notably the renderer, cheat engine, sound channels and save chips, and mGBA is the
-reference it's tested against. Game Boy and Game Boy Color games run on magGB, magGBA's own Game Boy
+reference it's tested against. Game Boy and Game Boy Color games run on armGB, magGBA's own Game Boy
 core.
 See Credits for the full list.
 
@@ -526,7 +526,7 @@ magGBA's own starts the game.
 
 magGBA's own boot ROMs (`gbboot/`, built into the core) are the same size as Nintendo's and run on
 the hardware. On the Game Boy and the Pocket, in 256 bytes, the cartridge's logo scrolls down as it
-does on Nintendo's. On the Game Boy Color and Game Boy Advance, in 2,304 bytes, "MAGGBC" comes in
+does on Nintendo's. On the Game Boy Color and Game Boy Advance, in 2,304 bytes, "ARMGBC" comes in
 over the cartridge's logo where Nintendo's title would. They take as long as Nintendo's, to the
 cycle, and leave the machine as Nintendo's do. They give original Game Boy games on a Game Boy Color
 the same colors, chosen the same ways. All of this was worked out from what Nintendo's boot ROMs
@@ -831,7 +831,7 @@ The GameShark MX (USA) for the Game Boy Color is no cheat cartridge but InterAct
 
 ### Game Boy and Game Boy Color
 
-These run on magGB (`src/gb/`), magGBA's own Game Boy core, with SameBoy as its timing reference. It
+These run on armGB (`src/gb/`), magGBA's own Game Boy core, with SameBoy as its timing reference. It
 has mappers for unlicensed cartridges too: Sachen,
 TAMA5, MBC6, MBC7, Vast Fame, and the BBD, Hitek, Sintax, Li Cheng, NT and Makon families.
 
@@ -852,7 +852,7 @@ it, since the real printer's speed isn't documented.
 ### Mega Duck
 
 The Mega Duck (and Cougar Boy) is an original Game Boy with its I/O registers moved, some of their
-bits rearranged, its own cartridges and no boot ROM. magGBA runs it on magGB, as
+bits rearranged, its own cartridges and no boot ROM. magGBA runs it on armGB, as
 bbbbbr's megaduck-info documents the hardware:
 
 - A `.bin` without a Game Boy or Game Boy Advance header is a Mega Duck game. `.duck`, `.md0`,
@@ -1123,7 +1123,7 @@ Code taken from other projects, each under its own license (see License):
   and engine, the unlicensed Game Boy mapper tables, and its MBC3 `.rtc` layout, which magGBA's
   clock files carry too. It is also the yardstick the GBA side is compared with, through
   `tests/mgba-oracle.patch`.
-- **SameBoy** (Lior Halphon, MIT): magGB's CPU access and HALT timing and its PPU's STAT logic and
+- **SameBoy** (Lior Halphon, MIT): armGB's CPU access and HALT timing and its PPU's STAT logic and
   line timing, its MBC7, HuC3 and Pocket Camera, the Game Boy screen palettes other than Grayscale,
   and the Game Boy Color and Game Boy Advance color correction curves. A SameBoy-based build is also the
   reference the Game Boy side is tested against.
@@ -1161,16 +1161,16 @@ word.
 
 ## License
 
-Distributed under the GNU General Public License, version 2 or later (`LICENSE`), because magGB
+Distributed under the GNU General Public License, version 2 or later (`LICENSE`), because armGB
 (`src/gb/`) and Magulators are. Each part keeps its own notice:
 
 | Part | License |
 | --- | --- |
 | `src/` other than `src/gb/`, `tests/`, the `libretro/` glue | Mozilla Public License 2.0 (`LICENSES/MPL-2.0.txt`); files that follow mGBA's code carry its copyright notice too |
-| `src/gb/` (magGB) | GNU GPL, version 2 or later; the parts that follow SameBoy say so, under its Expat license (`LICENSES/SameBoy.txt`) |
+| `src/gb/` (armGB) | GNU GPL, version 2 or later; the parts that follow SameBoy say so, under its Expat license (`LICENSES/SameBoy.txt`) |
 | `libretro/libretro.h` | MIT |
 | `libretro/deps/` | MIT and public domain, as each file states |
 | `app/`, `app.cmake`, `shaders/`, `bios/`, `gbboot/` | Mozilla Public License 2.0 |
 | `magulators/` | its own notices: GNU GPL, version 2 or later, with the fonts under the SIL Open Font License 1.1 and its `deps/` MIT and public domain |
-| The Game Boy palettes (other than Grayscale) and color curves in `libretro/gb-maggb.c` | MIT, from SameBoy (Lior Halphon) |
+| The Game Boy palettes (other than Grayscale) and color curves in `libretro/gb-armgb.c` | MIT, from SameBoy (Lior Halphon) |
 | `libretro/megaduck/megaduck_laptop*` | Expat, from Super Junior SameDuck (`libretro/megaduck/LICENSE`) |

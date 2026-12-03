@@ -1,5 +1,5 @@
 ; magGBA's boot ROM for the Game Boy Color, and with MODEL_AGB the Game Boy Advance: 2,048 bytes at
-; $0000-$00FF and $0200-$08FF, as their own. "MAGGBC" appears in place from left to right, each
+; $0000-$00FF and $0200-$08FF, as their own. "ARMGBC" appears in place from left to right, each
 ; column coming in yellow, red, magenta and green, then blue; a chime plays, and the game starts with
 ; the machine as Nintendo's leaves it, an original Game Boy game in the colours Nintendo's gives it.
 

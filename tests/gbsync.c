@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: GPL-2.0-or-later
  * Licensed under the GNU General Public License, version 2 or (at your option) any later version: see LICENSE. */
 
-// gbsync dmg|cgb rom [max instructions]: magGB and SameBoy from power-on through magGBA's boot ROM, one
+// gbsync dmg|cgb rom [max instructions]: armGB and SameBoy from power-on through magGBA's boot ROM, one
 // instruction at a time, no input; stops at the first instruction whose registers or DIV counter differ.
 // SameBoy's power-on RAM is copied in first. HALT, STOP and interrupts take different steps in each, so a
 // difference one step on either side brings back together is not one.
@@ -29,7 +29,7 @@ static void stepA(void) {
 		gbCpuRun(&gb, gb.now + 1);
 	} while (gb.cpu.halted || gb.cpu.stopped || (gb.cpu.pc == before && gb.now == t));
 }
-// After a HALT, magGB's step wakes and runs the next instruction too.
+// After a HALT, armGB's step wakes and runs the next instruction too.
 static void stepB(void) {
 	bool slept = false, ime = false;
 	uint16_t r[6]; sbRegs(r);
@@ -73,14 +73,14 @@ int main(int argc, char** argv) {
 		if (!divKnown && !gb.bootMapped) { divOffset = div; divKnown = true; }
 		memcpy(hist[i % H], b, sizeof(b));
 		bool regs = memcmp(a, b, sizeof(a)) != 0;
-		// SameBoy runs a VRAM DMA in the next instruction's fetch, magGB in the write that starts it: the
+		// SameBoy runs a VRAM DMA in the next instruction's fetch, armGB in the write that starts it: the
 		// divider is compared again once both have.
 		static bool dmaLag;
 		bool lagging = sbHdmaOn();
 		bool timing = divKnown && div != divOffset && !lagging && !dmaLag;
 		// TIMA=1: the timer's TIMA too.
 		if (getenv("TIMA") && !gb.bootMapped && gb.timer.tima != sbIo(0x05) && !gb.timer.reloading) {
-			printf("  TIMA magGB %02x (TMA %02x TAC %02x) SameBoy %02x (TMA %02x TAC %02x)\n", gb.timer.tima, gb.timer.tma, gb.timer.tac, sbIo(0x05), sbIo(0x06), sbIo(0x07));
+			printf("  TIMA armGB %02x (TMA %02x TAC %02x) SameBoy %02x (TMA %02x TAC %02x)\n", gb.timer.tima, gb.timer.tma, gb.timer.tac, sbIo(0x05), sbIo(0x06), sbIo(0x07));
 			timing = true;
 		}
 		dmaLag = lagging;
@@ -98,25 +98,25 @@ int main(int argc, char** argv) {
 			int mine = !(((gb.apu.lastSync - gb.apu.epoch) >> 1) & 1), theirs = sbLfDiv();
 			static int last = -1;
 			if (mine != theirs && last != 0) {
-				printf("lf_div differs from instruction %ld pc %04x double %d: magGB %d SameBoy %d\n", i, a[5], gb.doubleSpeed, mine, theirs);
+				printf("lf_div differs from instruction %ld pc %04x double %d: armGB %d SameBoy %d\n", i, a[5], gb.doubleSpeed, mine, theirs);
 			}
 			last = mine == theirs;
 		}
-		// EVTRACE=n: from instruction n on, magGB's time, divider, speed and events.
+		// EVTRACE=n: from instruction n on, armGB's time, divider, speed and events.
 		if (getenv("EVTRACE") && i >= atol(getenv("EVTRACE"))) {
 			gbTimerSync(&gb);
 			printf("%ld pc %04x now %u div %04x | SameBoy div %04x IF %02x double %d halted %d switching %d ie %02x if %02x ime %d events %02x next %d timer %d ppu %d speed %d tac %02x serial %d end %04x sc %02x\n", i, a[5], gb.now, gb.timer.counter, sbDiv(), sbIo(0x0F), gb.doubleSpeed, gb.cpu.halted, gb.cpu.switching, gb.ie, gb.ifl, gb.cpu.ime, gb.eventsOn, (int) (gb.nextEvent - gb.now), (int) (gb.events[GB_EVENT_TIMER] - gb.now), (int) (gb.events[GB_EVENT_PPU] - gb.now), (int) (gb.events[GB_EVENT_SPEED] - gb.now), gb.timer.tac, gb.eventsOn & 1u << GB_EVENT_SERIAL ? (int) (gb.events[GB_EVENT_SERIAL] - gb.now) : -1, gb.serial.end, gb.serial.sc);
 		}
-		// DMATRACE=n: from instruction n on, magGB's VRAM DMA.
+		// DMATRACE=n: from instruction n on, armGB's VRAM DMA.
 		if (getenv("DMATRACE") && i >= atol(getenv("DMATRACE"))) {
 			gbPpuSync(&gb);
-			printf("%ld pc %04x a %02x | magGB line %u dot %d mode %d blocks %d hblank %d due %d ev %d/%d src %04x dst %04x | SameBoy LY %02x STAT %02x\n", i, a[5], a[0] >> 8, gb.ppu.line,
+			printf("%ld pc %04x a %02x | armGB line %u dot %d mode %d blocks %d hblank %d due %d ev %d/%d src %04x dst %04x | SameBoy LY %02x STAT %02x\n", i, a[5], a[0] >> 8, gb.ppu.line,
 			       (int) (gb.now - gb.ppu.lineStart), gb.ppu.mode, gb.cgb.hdmaBlocks, gb.cgb.hdmaHblank, gb.cgb.hdmaDue, !!(gb.eventsOn & 1u << GB_EVENT_HDMA), (int) (gb.events[GB_EVENT_HDMA] - gb.now), gb.cgb.hdmaSource, gb.cgb.hdmaDest, sbIo(0x44), sbIo(0x41));
 		}
-		// PPUTRACE=n: from instruction n on, LY and STAT on each side and magGB's line and dot.
+		// PPUTRACE=n: from instruction n on, LY and STAT on each side and armGB's line and dot.
 		if (getenv("PPUTRACE") && i >= atol(getenv("PPUTRACE"))) {
 			gbPpuSync(&gb);
-			printf("%ld pc %04x | magGB line %u dot %d dma %d/%d LY %02x STAT %02x | SameBoy LY %02x STAT %02x\n", i, a[5], gb.ppu.line,
+			printf("%ld pc %04x | armGB line %u dot %d dma %d/%d LY %02x STAT %02x | SameBoy LY %02x STAT %02x\n", i, a[5], gb.ppu.line,
 			       (int) (gb.now - gb.ppu.lineStart), gb.dma.active, gb.dma.done, gbPpuRead(&gb, 0x44), gbPpuRead(&gb, 0x41), sbIo(0x44), sbIo(0x41));
 		}
 		// SWEEP=n: from instruction n on, channel 1's sweep on each side.
@@ -125,7 +125,7 @@ int main(int argc, char** argv) {
 			int v[8];
 			sbSweep(v);
 			const struct GBApu* p = &gb.apu;
-			printf("%ld pc %04x | magGB on %d f %03x sh %03x add %03x calc %d rel %d hold %d cd %d | SameBoy on %d f %03x sh %03x add %03x calc %d rel %d hold %d cd %d\n", i, a[5],
+			printf("%ld pc %04x | armGB on %d f %03x sh %03x add %03x calc %d rel %d hold %d cd %d | SameBoy on %d f %03x sh %03x add %03x calc %d rel %d hold %d cd %d\n", i, a[5],
 			       p->square[0].on, p->square[0].frequency, p->sweepShadow, p->sweepAddend, p->sweepCalcCountdown, p->sweepReloadTimer, p->restartHold, p->sweepCountdown,
 			       v[0], v[1], v[2], v[3], v[4], v[5], v[6], v[7]);
 		}
@@ -143,7 +143,7 @@ int main(int argc, char** argv) {
 				bool differs = ch[k]->on != on[k] || (vol[k] >= 0 && on[k] && ch[k]->on && ch[k]->volume != vol[k]);
 				lasting[k] = differs ? lasting[k] + 1 : 0;
 				if (lasting[k] > 40) {
-					printf("  channel %d: magGB on %d volume %d | SameBoy on %d volume %d; NRx0-NRx4 magGB", k + 1, ch[k]->on, ch[k]->volume, on[k], vol[k]);
+					printf("  channel %d: armGB on %d volume %d | SameBoy on %d volume %d; NRx0-NRx4 armGB", k + 1, ch[k]->on, ch[k]->volume, on[k], vol[k]);
 					uint8_t base = (uint8_t[]) { 0x10, 0x15, 0x1A, 0x1F }[k];
 					for (int r = 0; r < 5; ++r) printf(" %02x", gb.apu.regs[base + r - 0x10]);
 					printf(" SameBoy");
@@ -155,11 +155,11 @@ int main(int argc, char** argv) {
 		}
 		if (regs || timing || ppu || apu) {
 			printf("instruction %ld differs (%s), frame %u\n", i, regs ? "registers" : timing ? "DIV" : ppu ? "PPU" : "APU", gb.frameCount);
-			printf("  magGB LY %02x STAT %02x line %u dot %d | SameBoy LY %02x STAT %02x\n", lyA, statA, gb.ppu.line, (int) (gb.now - gb.ppu.lineStart), sbIo(0x44), sbIo(0x41));
+			printf("  armGB LY %02x STAT %02x line %u dot %d | SameBoy LY %02x STAT %02x\n", lyA, statA, gb.ppu.line, (int) (gb.now - gb.ppu.lineStart), sbIo(0x44), sbIo(0x41));
 			for (int k = 24; k >= 1; --k) printf("  sameboy pc %04x af %04x\n", hist[(i - k + H) % H][5], hist[(i - k + H) % H][0]);
-			printf("  magGB   af %04x bc %04x de %04x hl %04x sp %04x pc %04x  div %04x line %u double %d\n", a[0], a[1], a[2], a[3], a[4], a[5], gb.timer.counter, gb.ppu.line, gb.doubleSpeed);
+			printf("  armGB   af %04x bc %04x de %04x hl %04x sp %04x pc %04x  div %04x line %u double %d\n", a[0], a[1], a[2], a[3], a[4], a[5], gb.timer.counter, gb.ppu.line, gb.doubleSpeed);
 			printf("  SameBoy af %04x bc %04x de %04x hl %04x sp %04x pc %04x  div %04x line %d double %d (offset %d now %d)\n", b[0], b[1], b[2], b[3], b[4], b[5], sbDiv(), sbLine(), sbDouble(), divOffset, div);
-			printf("  magGB STAT reg %02x LYC %02x line %u dot %d window seen %d LCDC %02x | SameBoy STAT %02x LYC %02x window triggered %d LCDC %02x\n", gb.ppu.stat, gb.ppu.lyc, gb.ppu.line, (int) (gb.now - gb.ppu.lineStart), gb.ppu.windowSeen, gb.ppu.lcdc, sbIo(0x41), sbIo(0x45), sbWindowTriggered(), sbIo(0x40));
+			printf("  armGB STAT reg %02x LYC %02x line %u dot %d window seen %d LCDC %02x | SameBoy STAT %02x LYC %02x window triggered %d LCDC %02x\n", gb.ppu.stat, gb.ppu.lyc, gb.ppu.line, (int) (gb.now - gb.ppu.lineStart), gb.ppu.windowSeen, gb.ppu.lcdc, sbIo(0x41), sbIo(0x45), sbWindowTriggered(), sbIo(0x40));
 			printf("  code at %04x:", (unsigned) (a[5] - 8));
 			for (int k = -8; k < 4; ++k) printf(" %02x", sbRead((uint16_t) (a[5] + k)));
 			printf("\n");
@@ -168,11 +168,11 @@ int main(int argc, char** argv) {
 				for (int k = 0; k < 40; ++k) if (gb.oam[k * 4] && gb.oam[k * 4] < 160) printf(" %d:%d,%d", k, gb.oam[k * 4], gb.oam[k * 4 + 1]);
 				printf("  SCX %d LCDC %02x WX %d WY %d\n", gb.ppu.scx, gb.ppu.lcdc, gb.ppu.wx, gb.ppu.wy);
 				uint8_t sx[10]; int sn = sbObjects(sx);
-				printf("  objects magGB:"); for (int k = 0; k < gb.ppu.objectCount; ++k) printf(" %d", gb.oam[gb.ppu.objects[k] * 4 + 1]);
+				printf("  objects armGB:"); for (int k = 0; k < gb.ppu.objectCount; ++k) printf(" %d", gb.oam[gb.ppu.objects[k] * 4 + 1]);
 				printf(" | SameBoy:"); for (int k = 0; k < sn; ++k) printf(" %d", sx[k]); printf("\n");
-				for (int k = 0; k < 160; ++k) if (gb.oam[k] != sbOam()[k]) printf("  OAM %d: magGB %02x SameBoy %02x\n", k, gb.oam[k], sbOam()[k]);
+				for (int k = 0; k < 160; ++k) if (gb.oam[k] != sbOam()[k]) printf("  OAM %d: armGB %02x SameBoy %02x\n", k, gb.oam[k], sbOam()[k]);
 			}
-			printf("  magGB ie %02x if %02x ime %d | SameBoy ie %02x if %02x ime %d\n", gb.ie, gb.ifl, gb.cpu.ime, sbIe(), sbIo(0x0F), sbIme());
+			printf("  armGB ie %02x if %02x ime %d | SameBoy ie %02x if %02x ime %d\n", gb.ie, gb.ifl, gb.cpu.ime, sbIe(), sbIo(0x0F), sbIme());
 			return 1;
 		}
 	}

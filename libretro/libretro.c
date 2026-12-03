@@ -5,7 +5,7 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
 // The libretro core. Game Boy Advance games run on magGBA; Game Boy and Game Boy Color games run on
-// magGB (src/gb).
+// armGB (src/gb).
 
 #include "libretro.h"
 #include "core.h"
@@ -5509,7 +5509,7 @@ void retro_run(void) {
 // States.
 
 // Save states: the size, then saving and loading. A Game Boy Advance state is the machine's whole
-// state; a Game Boy state is magGB's.
+// state; a Game Boy state is armGB's.
 static size_t consolesStateSize(void) {
 	if (gameBoy) {
 		return libretroGbStateSize();

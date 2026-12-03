@@ -6,7 +6,7 @@
 #ifndef MAGGBA_LIBRETRO_GB_H
 #define MAGGBA_LIBRETRO_GB_H
 
-// The libretro core's Game Boy and Game Boy Color side (gb-maggb.c).
+// The libretro core's Game Boy and Game Boy Color side (gb-armgb.c).
 
 #include <stdbool.h>
 #include <stddef.h>

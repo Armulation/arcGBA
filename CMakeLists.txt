@@ -96,26 +96,26 @@ if(ipo)
 endif()
 target_include_directories(maggba PUBLIC src)
 
-# magGB, the Game Boy and Game Boy Color
-file(GLOB MAGGB_SOURCES src/gb/*.c)
-add_library(maggb STATIC ${MAGGB_SOURCES})
-set_target_properties(maggb PROPERTIES POSITION_INDEPENDENT_CODE ON)
-target_compile_options(maggb PRIVATE -O3)
+# armGB, the Game Boy and Game Boy Color
+file(GLOB ARMGB_SOURCES src/gb/*.c)
+add_library(armgb STATIC ${ARMGB_SOURCES})
+set_target_properties(armgb PROPERTIES POSITION_INDEPENDENT_CODE ON)
+target_compile_options(armgb PRIVATE -O3)
 if(ipo)
-	set_property(TARGET maggb PROPERTY INTERPROCEDURAL_OPTIMIZATION TRUE)
+	set_property(TARGET armgb PROPERTY INTERPROCEDURAL_OPTIMIZATION TRUE)
 endif()
-target_include_directories(maggb PUBLIC src/gb)
+target_include_directories(armgb PUBLIC src/gb)
 
-# magGB's SIMD drawing against its plain loop
+# armGB's SIMD drawing against its plain loop
 add_executable(gbsimd EXCLUDE_FROM_ALL tests/gbsimd.c)
-target_link_libraries(gbsimd maggb)
+target_link_libraries(gbsimd armgb)
 
 # Runs a Game Boy test ROM and reports what it says
 add_executable(gbrun EXCLUDE_FROM_ALL tests/gbrun.c)
-target_link_libraries(gbrun maggb)
-# Compares magGB's pictures with another core's, run as a black box through libretro
+target_link_libraries(gbrun armgb)
+# Compares armGB's pictures with another core's, run as a black box through libretro
 add_executable(gbcmp EXCLUDE_FROM_ALL tests/gbcmp.c)
-target_link_libraries(gbcmp maggb ${CMAKE_DL_LIBS} m)
+target_link_libraries(gbcmp armgb ${CMAKE_DL_LIBS} m)
 
 # The table-driven CPU against the exact one, an instruction at a time
 add_executable(leancmp EXCLUDE_FROM_ALL tests/leancmp.c)
@@ -151,7 +151,7 @@ target_compile_definitions(retro-archive PRIVATE HAVE_ZLIB HAVE_7ZIP)
 target_compile_options(retro-archive PRIVATE -w -O2)
 set_target_properties(retro-archive PROPERTIES POSITION_INDEPENDENT_CODE ON)
 
-set(LIBRETRO_SOURCES libretro/libretro.c libretro/clock.c libretro/lcd.c libretro/options.c libretro/saves.c libretro/dolphin.c libretro/link.c libretro/games.c libretro/cht.c libretro/gbacheats.c libretro/savefiles.c libretro/patch.c libretro/dmg07.c libretro/ereader.c libretro/printer.c libretro/printout.c libretro/workers.c libretro/gb-maggb.c
+set(LIBRETRO_SOURCES libretro/libretro.c libretro/clock.c libretro/lcd.c libretro/options.c libretro/saves.c libretro/dolphin.c libretro/link.c libretro/games.c libretro/cht.c libretro/gbacheats.c libretro/savefiles.c libretro/patch.c libretro/dmg07.c libretro/ereader.c libretro/printer.c libretro/printout.c libretro/workers.c libretro/gb-armgb.c
 	libretro/megaduck/laptop.c libretro/megaduck/megaduck_laptop.c libretro/megaduck/megaduck_laptop_init.c libretro/megaduck/megaduck_laptop_keyboard.c
 	libretro/megaduck/megaduck_laptop_printer.c libretro/megaduck/megaduck_laptop_rtc.c libretro/megaduck/megaduck_laptop_speech.c
 	libretro/megaduck/megaduck_laptop_buffer_receive.c libretro/megaduck/megaduck_laptop_buffer_send.c)
@@ -160,7 +160,7 @@ add_library(maggba_libretro SHARED ${LIBRETRO_SOURCES})
 if(ANDROID)
 	set_target_properties(maggba_libretro PROPERTIES OUTPUT_NAME maggba_libretro_android)
 endif()
-target_link_libraries(maggba_libretro maggba maggb retro-archive m z)
+target_link_libraries(maggba_libretro maggba armgb retro-archive m z)
 # A toolchain file may leave C++ without an optimisation level
 target_compile_options(maggba_libretro PRIVATE -O2)
 set_target_properties(maggba_libretro PROPERTIES PREFIX "")
@@ -190,10 +190,10 @@ if(MAGGBA_SDL)
 	file(GLOB HOOK_SOURCES app/*.c)
 	magulators_app(maggba-sdl DESCRIPTOR ${CMAKE_CURRENT_SOURCE_DIR}/app.cmake
 		SOURCES ${LIBRETRO_SOURCES} ${HOOK_SOURCES} INCLUDES ${CMAKE_CURRENT_SOURCE_DIR}/libretro
-		LIBS maggba maggb ARCHIVE retro-archive)
+		LIBS maggba armgb ARCHIVE retro-archive)
 endif()
 
-# gbsync: magGB against SameBoy, an instruction at a time: -DSAMEBOY_DIR=<SameBoy source tree>
+# gbsync: armGB against SameBoy, an instruction at a time: -DSAMEBOY_DIR=<SameBoy source tree>
 if(SAMEBOY_DIR)
 	file(GLOB SAMEBOY_SOURCES ${SAMEBOY_DIR}/Core/*.c)
 	add_library(sameboy-oracle STATIC EXCLUDE_FROM_ALL ${SAMEBOY_SOURCES} tests/gbsync-sameboy.c)
@@ -201,5 +201,5 @@ if(SAMEBOY_DIR)
 	target_compile_definitions(sameboy-oracle PRIVATE GB_INTERNAL _GNU_SOURCE GB_VERSION="1.0.4")
 	target_compile_options(sameboy-oracle PRIVATE -w)
 	add_executable(gbsync EXCLUDE_FROM_ALL tests/gbsync.c)
-	target_link_libraries(gbsync maggb sameboy-oracle m)
+	target_link_libraries(gbsync armgb sameboy-oracle m)
 endif()
