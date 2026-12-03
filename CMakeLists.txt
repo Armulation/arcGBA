@@ -144,10 +144,10 @@ endif()
 
 # The libretro core
 # RetroArch's archive reading (libretro/deps), for player 2's game in a .zip or .7z.
-file(GLOB_RECURSE ARCHIVE_SOURCES libretro/deps/libretro-common/*.c libretro/deps/7zip/*.c)
+file(GLOB_RECURSE ARCHIVE_SOURCES libretro/deps/libretro-common/*.c libretro/deps/7zip/*.c libretro/deps/zlib/*.c)
 add_library(retro-archive STATIC ${ARCHIVE_SOURCES})
-target_include_directories(retro-archive PUBLIC libretro/deps/libretro-common/include PRIVATE libretro/deps)
-target_compile_definitions(retro-archive PRIVATE HAVE_ZLIB HAVE_7ZIP)
+target_include_directories(retro-archive PUBLIC libretro/deps/libretro-common/include libretro/deps/zlib PRIVATE libretro/deps)
+target_compile_definitions(retro-archive PRIVATE HAVE_ZLIB HAVE_7ZIP HAVE_UNISTD_H)
 target_compile_options(retro-archive PRIVATE -w -O2)
 set_target_properties(retro-archive PROPERTIES POSITION_INDEPENDENT_CODE ON)
 
@@ -160,7 +160,7 @@ add_library(maggba_libretro SHARED ${LIBRETRO_SOURCES})
 if(ANDROID)
 	set_target_properties(maggba_libretro PROPERTIES OUTPUT_NAME maggba_libretro_android)
 endif()
-target_link_libraries(maggba_libretro maggba maggb retro-archive m z)
+target_link_libraries(maggba_libretro maggba maggb retro-archive m)
 # A toolchain file may leave C++ without an optimisation level
 target_compile_options(maggba_libretro PRIVATE -O2)
 set_target_properties(maggba_libretro PROPERTIES PREFIX "")

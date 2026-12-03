@@ -32,7 +32,7 @@
 //   game's, for the BIOS's check: the program's own holds its makers' names.
 
 enum {
-	PAGE_SIZE = 0x400000,
+	FCD_PAGE_SIZE = 0x400000,
 	HOOK_BLOCK = 0x20,
 	HOOK_AREA = 0x200,
 	LOGO_FROM = 0x04,
@@ -101,7 +101,7 @@ static bool ours(const struct GBA* gba, uint32_t address) {
 }
 
 static uint32_t windowStart(void) {
-	return fcd.s.page * (uint32_t) PAGE_SIZE;
+	return fcd.s.page * (uint32_t) FCD_PAGE_SIZE;
 }
 
 static bool inWindow(uint32_t offset) {
