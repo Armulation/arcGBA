@@ -175,7 +175,7 @@ endif()
 if(UNIX AND NOT ANDROID)
 	add_executable(patchload EXCLUDE_FROM_ALL tests/patchload.c)
 	target_include_directories(patchload PRIVATE libretro)
-	target_link_libraries(patchload maggba_libretro z)
+	target_link_libraries(patchload maggba_libretro)
 	# Trigger fast-forward modes, shared L3 toggle ownership and linked control labels.
 	add_executable(fastforward EXCLUDE_FROM_ALL tests/fastforward.c)
 	target_include_directories(fastforward PRIVATE libretro)
