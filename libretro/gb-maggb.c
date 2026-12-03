@@ -4,7 +4,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
-// The libretro core's Game Boy and Game Boy Color side, running on armGB (src/gb).
+// The libretro core's Game Boy and Game Boy Color side, running on magGB (src/gb).
 
 #include "gb.h"
 #include "libretro.h"
@@ -139,7 +139,7 @@ enum {
 	// A host clock before 2024 was never set, so it says nothing about the time the game was off.
 	SANE_TIME = 1704067200,
 };
-// The clock's registers as armGB gives them (gbRtcGet), and the length of a second in its ticks.
+// The clock's registers as magGB gives them (gbRtcGet), and the length of a second in its ticks.
 enum { RTC_DH, RTC_DL, RTC_H, RTC_M, RTC_S, RTC_C, RTC_LATCHED };
 static unsigned long const RTC_SECOND = GB_RTC_SECOND;
 
@@ -863,7 +863,7 @@ static enum LibretroGbModel headerModel(const unsigned char* header, size_t size
 	return flag == 0xC0 || (flag == 0x80 && !title) ? LIBRETRO_GB_CGB : LIBRETRO_GB_DMG;
 }
 
-// A ROM padded with zeros to a power of two, at least 32 KiB, as armGB banks it. Returns false if
+// A ROM padded with zeros to a power of two, at least 32 KiB, as magGB banks it. Returns false if
 // there's no memory for it.
 static bool padded(struct Bytes* rom, const unsigned char* bytes, size_t size) {
 	size_t room = 0x8000;
@@ -881,7 +881,7 @@ static bool padded(struct Bytes* rom, const unsigned char* bytes, size_t size) {
 	return true;
 }
 
-static enum GBModel armgbModel(enum LibretroGbModel model) {
+static enum GBModel maggbModel(enum LibretroGbModel model) {
 	switch (model) {
 	case LIBRETRO_GB_CGB:
 		return GB_MODEL_CGB;
@@ -972,7 +972,7 @@ static bool start(enum LibretroGbModel model, char* error, size_t errorSize) {
 	gb->megaDuck = megaDuck ? megaDuckKind + 1 : 0;
 	gb->duckLaptop = laptop;
 	applyShownAndHeard(gb);
-	if (!gbLoad(gb, s->rom.data, s->rom.size, armgbModel(model))) {
+	if (!gbLoad(gb, s->rom.data, s->rom.size, maggbModel(model))) {
 		snprintf(error, errorSize, "magGBA can't run this Game Boy game");
 		return false;
 	}
@@ -1299,7 +1299,7 @@ uint32_t libretroGbBootCrc(void) {
 }
 
 // The console's sound leaves through a capacitor that keeps DC out of it, connected only while a
-// channel's DAC is on (Pan Docs, Audio Details); armGB says for each sample whether one is.
+// channel's DAC is on (Pan Docs, Audio Details); magGB says for each sample whether one is.
 static inline int16_t throughCapacitor(int32_t* capacitor, int side, int32_t in, bool connected) {
 	if (!s->charge) {
 		return (int16_t) in;
@@ -1319,7 +1319,7 @@ static inline void throughOutput(int32_t* capacitor, int32_t left, int32_t right
 	}
 }
 
-// The sound armGB made, out through the capacitor. With channels left out, what's heard goes through
+// The sound magGB made, out through the capacitor. With channels left out, what's heard goes through
 // its own charge beside the console's, which states keep.
 static void takeSound(void) {
 	struct GB* const gb = s->gb;
@@ -1914,7 +1914,7 @@ static bool loadOne(const void* data, size_t size) {
 	return true;
 }
 
-// armGB's states are always the whole machine, exactly.
+// magGB's states are always the whole machine, exactly.
 void libretroGbExactStates(bool exact) {
 	(void) exact;
 }

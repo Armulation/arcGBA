@@ -2,7 +2,7 @@
  *
  * SPDX-License-Identifier: GPL-2.0-or-later
  * Licensed under the GNU General Public License, version 2 or (at your option) any later version: see LICENSE. */
-// gbcmp core.so rom frames "frame:button[:hold],...": runs an original Game Boy game on armGB and, as a
+// gbcmp core.so rom frames "frame:button[:hold],...": runs an original Game Boy game on magGB and, as a
 // black box through libretro, on another core (an magGBA build), from power-on
 // with magGBA's boot ROM and the same buttons, and compares their pictures frame by frame as the four
 // shades. A frame counts as matched if the other core shows the same picture within two frames of it.
@@ -287,7 +287,7 @@ int main(int argc, char** argv) {
 	SYM(retro_unload_game)();
 	SYM(retro_deinit)();
 
-	// armGB.
+	// magGB.
 	static struct GB gb;
 	// A Mega Duck game, by its extension as magGBA tells it (a .bin taken as one).
 	static const char* const duckKinds[] = { ".bin", ".duck", ".md0", ".md1", ".md2", ".md20s", ".md25s" };
@@ -297,26 +297,26 @@ int main(int argc, char** argv) {
 			gb.megaDuck = 1 + i;
 		}
 	}
-	// NOBOOT=1: armGB without a boot ROM, as the other core runs Sachen's cartridges.
+	// NOBOOT=1: magGB without a boot ROM, as the other core runs Sachen's cartridges.
 	// CHEATCART=1: the ROM is a cheat cartridge with nothing on top, which runs with no boot ROM.
 	if (!getenv("NOBOOT") && !gb.megaDuck && !getenv("CHEATCART")) {
 		gb.boot = colorModel ? maggba_cgb_boot : maggba_dmg_boot;
 		gb.bootSize = colorModel ? sizeof(maggba_cgb_boot) : sizeof(maggba_dmg_boot);
 	}
 	if (!gbLoad(&gb, rom, padded, colorModel ? GB_MODEL_CGB : GB_MODEL_DMG)) {
-		fprintf(stderr, "armGB can't load it\n");
+		fprintf(stderr, "magGB can't load it\n");
 		return 2;
 	}
 	static struct GBCheatCart cheat;
 	if (getenv("CHEATCART")) {
 		if (!gbCheatCartInit(&cheat, rom, size, false)) {
-			fprintf(stderr, "armGB can't use it as a cheat cartridge\n");
+			fprintf(stderr, "magGB can't use it as a cheat cartridge\n");
 			return 2;
 		}
 		gb.cheatCart = &cheat;
 		gbReset(&gb);
 	}
-	// maggba_cpu_clock (as the other core's option): armGB's CPU Clock too, from when the boot ROM
+	// maggba_cpu_clock (as the other core's option): magGB's CPU Clock too, from when the boot ROM
 	// hands over (the option's CPU Clock During Boot at 100%).
 	unsigned quarters = getenv("maggba_cpu_clock") ? atoi(getenv("maggba_cpu_clock")) / 25 : 4;
 	if (getenv("RAMOUT")) {

@@ -1,5 +1,5 @@
 # cgbdata.py out.inc: the data for magGBA's Game Boy Color boot ROM (cgb.asm).
-# The art: "ARMGBC" at full size in a picture of TITLE_COLUMNS tile columns by 3 tile rows, made of
+# The art: "MAGGBC" at full size in a picture of TITLE_COLUMNS tile columns by 3 tile rows, made of
 # two layers. Most letters are drawn at half size and doubled by the boot ROM, stored as the
 # cartridge's logo is: a block of 4x4 of their pixels, a tile on screen, is its 4 rows a nibble each,
 # 2 bytes. The tiles go down each column, the columns in order from the fourth, so that the first
@@ -14,7 +14,7 @@
 import json, math, os, sys
 
 OUT = sys.argv[1]
-TITLE = 'ARMGBC'
+TITLE = 'MAGGBC'
 # The title's letters at full size, where they're patched in.
 FULL = {
     'A': """
