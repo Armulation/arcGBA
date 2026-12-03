@@ -355,8 +355,8 @@ Main:
 	cp $80 | (48 + 2)
 	jr nz, .colours
 	; The title's tiles in place, in BG palette 0 (all white) until they come in: down each column,
-	; from the one cgbdata.py starts at (ROTATED), round to the one before it.
-	DEF FIRST_TILE EQU BG_TILE + (TITLE_COLUMNS - ROTATED) * TITLE_ROWS / 8
+	; from the fourth, the first three last.
+	DEF FIRST_TILE EQU BG_TILE + (TITLE_COLUMNS - SKIPPED) * TITLE_ROWS / 8
 	ld hl, TITLE_MAP
 	ld c, FIRST_TILE
 .titleRow

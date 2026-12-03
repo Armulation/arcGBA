@@ -2,10 +2,9 @@
 # The art: "MAGGBC" at full size in a picture of TITLE_COLUMNS tile columns by 3 tile rows, made of
 # two layers. Most letters are drawn at half size and doubled by the boot ROM, stored as the
 # cartridge's logo is: a block of 4x4 of their pixels, a tile on screen, is its 4 rows a nibble each,
-# 2 bytes. The tiles go down each column, the columns in order from the seventh round to the sixth,
-# so that the A's three come last and aren't stored. The A, and the rows of the M that doubling
-# can't draw, are patched in at full size: runs of rows, a count and the row's 3 bytes, over 3 tile
-# columns.
+# 2 bytes. The tiles go down each column, the columns in order from the fourth, so that the first
+# three, the A's, come last and aren't stored. The A, and the rows of the M that doubling can't draw,
+# are patched in at full size: runs of rows, a count and the row's 3 bytes, over 3 tile columns.
 # The compatibility palettes for original Game Boy games come from cgbpalettes.json, measured from
 # what the reference boot ROM shows, never from the reference itself. cgbwaits.json, measured the
 # same way, holds how long it takes to hand over with each of those titles, and with a few whose
@@ -130,15 +129,13 @@ LETTERS = {
 #########
 .#######.""",
 }
-# Where each letter starts in the picture, in pixels (letter, x).
-PLACES = [('M', 8), ('A', 30), ('G', 48), ('G', 68), ('B', 88), ('C', 108)]
-# The patches: a letter's rows, at full size (with whatever else of the picture is in those rows of
-# the 3 tile columns), over the tile columns from one.
-PATCHES = [('A', 3, range(22)), ('M', 1, range(10, 12))]
+# Where each letter starts in the picture, in pixels.
+PLACES = dict(A=6, R=24, M=42, G=64, B=84, C=104)
+# The patches: a letter's rows, at full size, over the tile columns from one.
+PATCHES = [('A', 0, range(22)), ('M', 5, range(10, 12))]
 TITLE_COLUMNS, BLOCK_ROWS = 16, 3
-# The tiles go by column from ROTATE, round to the column before it; the doubled layer leaves out the
-# last SKIP of them, the A's, which its patch draws whole.
-ROTATE, SKIP = 6, 3
+# Tile columns at the left the doubled layer leaves out: the A's.
+SKIP = 3
 # The title's top line, on the reference's title's.
 TITLE_TOP = 48
 # The extra wait after the screen comes on: Delay's steps of 7, then the slide's 7 nops.
@@ -154,7 +151,7 @@ def main():
     width, height = TITLE_COLUMNS * 8, BLOCK_ROWS * 8
     full = [[False] * width for _ in range(height)]
     half = [[False] * (width // 2) for _ in range(height // 2)]
-    for ch, x0 in PLACES:
+    for ch, x0 in PLACES.items():
         rows = FULL.get(ch, '').strip('\n').split('\n') if ch in FULL else None
         if rows:
             for y, row in enumerate(rows):
@@ -165,14 +162,8 @@ def main():
             for y, row in enumerate(LETTERS[ch].strip('\n').split('\n')):
                 for x, c in enumerate(row):
                     half[y][x0 // 2 + x] = c == '#'
-    # The whole picture at full size, for the patches: the doubled letters, and the full-size ones
-    for y in range(height):
-        for x in range(width):
-            if half[y // 2][x // 2]:
-                full[y][x] = True
     # The doubled layer, the A's columns left out.
-    order = list(range(ROTATE, TITLE_COLUMNS)) + list(range(ROTATE))
-    assert all(order.index(c) >= TITLE_COLUMNS - SKIP for c in (3, 4, 5))
+    order = list(range(SKIP, TITLE_COLUMNS)) + list(range(SKIP))
     art = bytearray()
     for bx in order[:TITLE_COLUMNS - SKIP]:
         for by in range(BLOCK_ROWS):
@@ -263,7 +254,7 @@ def main():
                 plain.append((s,) + wait(0, key))
     with open(OUT, 'w') as f:
         f.write('; Written by cgbdata.py.\n')
-        f.write('DEF TITLE_ROWS EQU %d\nDEF ART_TILES EQU %d\nDEF ROTATED EQU %d\n' % (height, len(art) // 2, ROTATE))
+        f.write('DEF TITLE_ROWS EQU %d\nDEF ART_TILES EQU %d\nDEF SKIPPED EQU %d\n' % (height, len(art) // 2, SKIP))
         f.write('DEF TITLE_X EQU %d\nDEF TITLE_Y EQU %d\n' % (tx, ty))
         f.write('DEF TITLE_COLUMNS EQU %d\nDEF WAVE EQU %d\n' % (TITLE_COLUMNS, WAVE))
         f.write('DEF LATE_STEPS EQU %d\nDEF LATE_ENTRY EQU %d\n' % (LATE_STEPS, LATE_ENTRY))
