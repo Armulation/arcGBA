@@ -11,7 +11,7 @@
 
 // Low Memory needs the game's path, and the app gives the core the game itself.
 static bool optionShown(const struct Option* option, bool shown) {
-	return strcmp(option->key, "maggba_low_memory") && lcdOptionShown(option, shown);
+	return strcmp(option->key, "armgba_low_memory") && lcdOptionShown(option, shown);
 }
 
 static const char* const cardFiles[] = { ".raw", ".bin", NULL };

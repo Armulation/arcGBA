@@ -6,7 +6,7 @@
 
 #define _GNU_SOURCE
 // Times one emulator on a game with scripted input.
-// usage: bench maggba|mgba|ref bios.bin rom.gba frames [skip-frames]   (ref: the exact CPU alone)
+// usage: bench armgba|mgba|ref bios.bin rom.gba frames [skip-frames]   (ref: the exact CPU alone)
 
 #include "game.h"
 
@@ -89,10 +89,10 @@ static uint16_t keysFor(int frame) {
 
 int main(int argc, char** argv) {
 	if (argc < 5) {
-		fprintf(stderr, "usage: %s maggba|mgba|ref bios.bin rom.gba frames [skip-frames]\n", argv[0]);
+		fprintf(stderr, "usage: %s armgba|mgba|ref bios.bin rom.gba frames [skip-frames]\n", argv[0]);
 		return 1;
 	}
-	const struct GameEmu* emu = !strcmp(argv[1], "mgba") ? &mgbaGame : !strcmp(argv[1], "ref") ? &refGame : &maggbaGame;
+	const struct GameEmu* emu = !strcmp(argv[1], "mgba") ? &mgbaGame : !strcmp(argv[1], "ref") ? &refGame : &armgbaGame;
 	FILE* f = fopen(argv[3], "rb");
 	if (!f) {
 		return 1;

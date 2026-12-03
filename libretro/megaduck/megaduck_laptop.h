@@ -102,7 +102,7 @@ typedef struct {
 
     int32_t t_states_print_done_timeout;
 
-    int64_t time_delta_rtc_vs_host;  // magGBA: time_t, whose size, and so a state's, differs between devices
+    int64_t time_delta_rtc_vs_host;  // armGBA: time_t, whose size, and so a state's, differs between devices
 
     // Multi-byte buffers
     uint8_t rx_buffer_state;

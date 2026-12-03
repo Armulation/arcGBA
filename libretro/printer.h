@@ -3,8 +3,8 @@
  * This Source Code Form is subject to the terms of the Mozilla Public
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
-#ifndef MAGGBA_LIBRETRO_PRINTER_H
-#define MAGGBA_LIBRETRO_PRINTER_H
+#ifndef ARMGBA_LIBRETRO_PRINTER_H
+#define ARMGBA_LIBRETRO_PRINTER_H
 
 // The Game Boy Printer, as Pan Docs describes it. The Game Boy clocks each byte of a packet to it:
 // $88 $33, a command, a compression flag, the data's length, the data, a checksum, then two $00 that

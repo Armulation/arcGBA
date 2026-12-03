@@ -13,7 +13,7 @@
 #include "link.h"
 #include "printer.h"
 #include "megaduck/laptop.h"
-#include "maggba-boot.h"
+#include "armgba-boot.h"
 
 #include <math.h>
 #include <stdio.h>
@@ -160,7 +160,7 @@ struct Console {
 	// The cheat cartridge in front of the game, when there is one.
 	struct GBCheatCart cheat;
 	bool cheatOn;
-	// The CRC of the boot ROM from the system folder it started with, 0 for magGBA's or none.
+	// The CRC of the boot ROM from the system folder it started with, 0 for armGBA's or none.
 	uint32_t bootCrc;
 	// Whether its serial port goes to another Game Boy, the printer or the laptop.
 	bool linked;
@@ -458,7 +458,7 @@ static int64_t deviceMicros(void) {
 	return (int64_t) now.tv_sec * 1000000 + now.tv_nsec / 1000;
 }
 
-// Loads the clock from the .rtc file, magGBA's, mGBA's or gambatte-libretro's, and advances it by the
+// Loads the clock from the .rtc file, armGBA's, mGBA's or gambatte-libretro's, and advances it by the
 // time the game was off, when the host clock can tell, except in Game Time.
 static void readRtcFile(void) {
 	s->rtcPending = false;
@@ -640,21 +640,21 @@ static char* bootRom(const char* systemDirectory, enum LibretroGbModel model) {
 	return other;
 }
 
-// Returns magGBA's boot ROM for the model (gbboot/).
-static struct Bytes maggbaBoot(enum LibretroGbModel model) {
+// Returns armGBA's boot ROM for the model (gbboot/).
+static struct Bytes armgbaBoot(enum LibretroGbModel model) {
 	struct Bytes boot = { NULL, 0 };
 	switch (model) {
 	case LIBRETRO_GB_CGB:
-		bytesSet(&boot, maggba_cgb_boot, sizeof(maggba_cgb_boot));
+		bytesSet(&boot, armgba_cgb_boot, sizeof(armgba_cgb_boot));
 		break;
 	case LIBRETRO_GB_AGB:
-		bytesSet(&boot, maggba_agb_boot, sizeof(maggba_agb_boot));
+		bytesSet(&boot, armgba_agb_boot, sizeof(armgba_agb_boot));
 		break;
 	case LIBRETRO_GB_MGB:
-		bytesSet(&boot, maggba_mgb_boot, sizeof(maggba_mgb_boot));
+		bytesSet(&boot, armgba_mgb_boot, sizeof(armgba_mgb_boot));
 		break;
 	default:
-		bytesSet(&boot, maggba_dmg_boot, sizeof(maggba_dmg_boot));
+		bytesSet(&boot, armgba_dmg_boot, sizeof(armgba_dmg_boot));
 		break;
 	}
 	return boot;
@@ -919,7 +919,7 @@ static bool start(enum LibretroGbModel model, char* error, size_t errorSize) {
 	} else if (model == LIBRETRO_GB_AUTO) {
 		model = headerModel(bytes, size, sachen);
 	}
-	// Starts through Nintendo's boot ROM when the system directory has it, else magGBA's; with Boot
+	// Starts through Nintendo's boot ROM when the system directory has it, else armGBA's; with Boot
 	// ROM off, in the state a boot ROM would have left the machine. A Mega Duck has none. A cheat
 	// cartridge with nothing on top shows the boot ROM no logo, so it starts without one.
 	bool const bootable = !sachen && !megaDuck && (!replayProgram.size || replayGame);
@@ -930,7 +930,7 @@ static bool start(enum LibretroGbModel model, char* error, size_t errorSize) {
 	if (fromFile.size) {
 		s->boot = fromFile;
 	} else if (bootable && bootWanted != LIBRETRO_GB_BOOT_OFF) {
-		s->boot = maggbaBoot(model);
+		s->boot = armgbaBoot(model);
 	}
 	s->bootUsed = bootWanted;
 	s->bootCrc = fromFile.size ? crc32(fromFile.data, fromFile.size) : 0;
@@ -951,13 +951,13 @@ static bool start(enum LibretroGbModel model, char* error, size_t errorSize) {
 	if (!s->gb) {
 		s->gb = calloc(1, sizeof(struct GB));
 		if (!s->gb) {
-			snprintf(error, errorSize, "magGBA has no memory for the Game Boy");
+			snprintf(error, errorSize, "armGBA has no memory for the Game Boy");
 			return false;
 		}
 	}
 	struct GB* const gb = s->gb;
 	if (!padded(&s->rom, bytes, size)) {
-		snprintf(error, errorSize, "magGBA has no memory for the Game Boy");
+		snprintf(error, errorSize, "armGBA has no memory for the Game Boy");
 		return false;
 	}
 	gb->boot = s->noBoot ? 0 : s->boot.data;
@@ -973,7 +973,7 @@ static bool start(enum LibretroGbModel model, char* error, size_t errorSize) {
 	gb->duckLaptop = laptop;
 	applyShownAndHeard(gb);
 	if (!gbLoad(gb, s->rom.data, s->rom.size, armgbModel(model))) {
-		snprintf(error, errorSize, "magGBA can't run this Game Boy game");
+		snprintf(error, errorSize, "armGBA can't run this Game Boy game");
 		return false;
 	}
 	gb->user = s;
@@ -983,7 +983,7 @@ static bool start(enum LibretroGbModel model, char* error, size_t errorSize) {
 	laptopSlotIn = false;
 	if (replayProgram.size) {
 		if (!gbCheatCartInit(&s->cheat, replayProgram.data, replayProgram.size, replayGame)) {
-			snprintf(error, errorSize, "magGBA can't run this cheat cartridge");
+			snprintf(error, errorSize, "armGBA can't run this cheat cartridge");
 			return false;
 		}
 		s->cheatOn = true;
@@ -1040,7 +1040,7 @@ bool libretroGbLoad(const void* rom, size_t size, const char* systemDirectory, e
                     unsigned audioRate, char* error, size_t errorSize) {
 	libretroGbUnload();
 	if (!bytesSet(&s->game, rom, size)) {
-		snprintf(error, errorSize, "magGBA has no memory for the Game Boy");
+		snprintf(error, errorSize, "armGBA has no memory for the Game Boy");
 		return false;
 	}
 	free(systemPath);
@@ -1184,7 +1184,7 @@ bool libretroGbSwapGame(const void* rom, size_t size, bool game, char* error, si
 	struct Bytes before = { NULL, 0 };
 	if (!bytesSet(&before, s->game.data, s->game.size) || !bytesSet(&s->game, rom, size)) {
 		bytesFree(&before);
-		snprintf(error, errorSize, "magGBA has no memory for the Game Boy");
+		snprintf(error, errorSize, "armGBA has no memory for the Game Boy");
 		return false;
 	}
 	bool const hadGame = replayGame;

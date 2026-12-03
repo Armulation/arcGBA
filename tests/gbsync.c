@@ -3,12 +3,12 @@
  * SPDX-License-Identifier: GPL-2.0-or-later
  * Licensed under the GNU General Public License, version 2 or (at your option) any later version: see LICENSE. */
 
-// gbsync dmg|cgb rom [max instructions]: armGB and SameBoy from power-on through magGBA's boot ROM, one
+// gbsync dmg|cgb rom [max instructions]: armGB and SameBoy from power-on through armGBA's boot ROM, one
 // instruction at a time, no input; stops at the first instruction whose registers or DIV counter differ.
 // SameBoy's power-on RAM is copied in first. HALT, STOP and interrupts take different steps in each, so a
 // difference one step on either side brings back together is not one.
 #include "gb.h"
-#include "../libretro/maggba-boot.h"
+#include "../libretro/armgba-boot.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -43,7 +43,7 @@ int main(int argc, char** argv) {
 	FILE* f = fopen(argv[2], "rb"); static uint8_t rom[0x800000]; size_t n = fread(rom, 1, sizeof(rom), f); fclose(f);
 	size_t p = 0x8000; while (p < n) p <<= 1;
 	long max = argc > 3 ? atol(argv[3]) : 2000000000L;
-	const uint8_t* boot = cgb ? maggba_cgb_boot : maggba_dmg_boot; size_t bootSize = cgb ? sizeof(maggba_cgb_boot) : sizeof(maggba_dmg_boot);
+	const uint8_t* boot = cgb ? armgba_cgb_boot : armgba_dmg_boot; size_t bootSize = cgb ? sizeof(armgba_cgb_boot) : sizeof(armgba_dmg_boot);
 	sbLoad(cgb, boot, bootSize, rom, n);
 	gb.boot = boot; gb.bootSize = bootSize;
 	gbLoad(&gb, rom, p, cgb ? GB_MODEL_CGB : GB_MODEL_DMG);

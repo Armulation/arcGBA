@@ -3,8 +3,8 @@
  * This Source Code Form is subject to the terms of the Mozilla Public
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
-#ifndef MAGGBA_LIBRETRO_LINK_H
-#define MAGGBA_LIBRETRO_LINK_H
+#ifndef ARMGBA_LIBRETRO_LINK_H
+#define ARMGBA_LIBRETRO_LINK_H
 
 // The link cable between two players' consoles in a netplay session, carried over RetroArch's
 // netpacket interface. Each player runs their own game and save; the host is player 1. A transfer waits for
@@ -28,7 +28,7 @@ void linkSetEnvironment(retro_environment_t);
 // not in it.
 void libretroSetNetplayPlayer(int player);
 // The firmware from the system folder the running consoles started with, Nintendo's BIOS or boot
-// ROMs, as a CRC (0 when they run magGBA's or none), and that option's name. Netplay devices running
+// ROMs, as a CRC (0 when they run armGBA's or none), and that option's name. Netplay devices running
 // every console must match.
 uint32_t libretroFirmwareCrc(const char** option);
 // A joining player's own save in the standalone frontend's Together netplay, put in that player's
@@ -54,7 +54,7 @@ bool linkHosting(void);
 // Whether the core started with no game: Save Manager, or waiting for a single-pak game.
 bool noGameLoaded(void);
 // The standalone frontend's folders for Save Manager, from its own settings, in place of RetroArch's
-// retroarch.cfg: save folders (searched with their gb, gbc, gba and magGBA folders), game folders
+// retroarch.cfg: save folders (searched with their gb, gbc, gba and armGBA folders), game folders
 // (with their gb, gbc and gba folders), and whether the game folders come first, as with saves kept
 // beside the games.
 void libretroSaveManagerFolders(const char* const* saves, int saveCount, const char* const* games, int gameCount, bool gamesFirst);

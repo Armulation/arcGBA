@@ -3,8 +3,8 @@
  * This Source Code Form is subject to the terms of the Mozilla Public
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
-#ifndef MAGGBA_JIT_TINY_H
-#define MAGGBA_JIT_TINY_H
+#ifndef ARMGBA_JIT_TINY_H
+#define ARMGBA_JIT_TINY_H
 
 // Tiny routines, for the ARM backends: on x86-64 the calls cost more than the code they save.
 // Included after jit-compile.h; the backend defines tinyBegin, tinyEnd and tinyCall, and calls

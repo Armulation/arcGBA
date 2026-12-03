@@ -14,9 +14,9 @@
 #endif
 
 // Settings from the environment for finding faults, read as the first console starts, before any
-// runs on a thread of its own: MAGGBA_SMCLOG logs writes to compiled code, MAGGBA_DUMP=<directory>
-// writes each block's host code there for disassembly, MAGGBA_PERFMAP writes a perf map, and
-// MAGGBA_STEP=<hex mask of InstKind bits> leaves those kinds to the exact CPU too, to find which
+// runs on a thread of its own: ARMGBA_SMCLOG logs writes to compiled code, ARMGBA_DUMP=<directory>
+// writes each block's host code there for disassembly, ARMGBA_PERFMAP writes a perf map, and
+// ARMGBA_STEP=<hex mask of InstKind bits> leaves those kinds to the exact CPU too, to find which
 // one compiled code gets wrong.
 static struct {
 	bool read;
@@ -33,13 +33,13 @@ static void readDebugSettings(void) {
 		return;
 	}
 	debug.read = true;
-	debug.smcLog = getenv("MAGGBA_SMCLOG") != NULL;
-	debug.dumpDir = getenv("MAGGBA_DUMP");
-	debug.stepMask = getenv("MAGGBA_STEP") ? (int) strtol(getenv("MAGGBA_STEP"), NULL, 16) : 0;
-	// MAGGBA_CODE_MB=n: n MiB of code memory, to make slots be reclaimed often in tests
-	debug.codeMb = getenv("MAGGBA_CODE_MB") ? (int) strtol(getenv("MAGGBA_CODE_MB"), NULL, 10) : 0;
-	debug.noReclaim = getenv("MAGGBA_NO_RECLAIM") != NULL;
-	if (getenv("MAGGBA_PERFMAP")) {
+	debug.smcLog = getenv("ARMGBA_SMCLOG") != NULL;
+	debug.dumpDir = getenv("ARMGBA_DUMP");
+	debug.stepMask = getenv("ARMGBA_STEP") ? (int) strtol(getenv("ARMGBA_STEP"), NULL, 16) : 0;
+	// ARMGBA_CODE_MB=n: n MiB of code memory, to make slots be reclaimed often in tests
+	debug.codeMb = getenv("ARMGBA_CODE_MB") ? (int) strtol(getenv("ARMGBA_CODE_MB"), NULL, 10) : 0;
+	debug.noReclaim = getenv("ARMGBA_NO_RECLAIM") != NULL;
+	if (getenv("ARMGBA_PERFMAP")) {
 		char path[64];
 		snprintf(path, sizeof(path), "/tmp/perf-%d.map", (int) getpid());
 		debug.perfMap = fopen(path, "w");
@@ -830,7 +830,7 @@ static void evictSlot(struct Jit* jit, int victim) {
 // careful copy is being compiled can go.
 uint8_t* jitReclaimSlot(struct Jit* jit) {
 	int const used = (int) ((size_t) (jit->freshNext - jit->codeStart) / JIT_SLOT);
-	// MAGGBA_NO_RECLAIM: a full code memory is flushed as before, to compare
+	// ARMGBA_NO_RECLAIM: a full code memory is flushed as before, to compare
 	if (debug.noReclaim || used < 2 || used > jit->slotCount) {
 		return NULL;
 	}
@@ -1655,7 +1655,7 @@ static struct Block* compileBlockTimed(struct GBA* gba, uint32_t pc, bool thumb,
 	return block;
 }
 
-// With MAGGBA_PERFMAP set, writes each piece of compiled code's address and name to a perf map
+// With ARMGBA_PERFMAP set, writes each piece of compiled code's address and name to a perf map
 // file, so a profile shows guest blocks by address.
 void jitNameCode(const void* start, const void* end, const char* name) {
 	FILE* const map = debug.perfMap;
@@ -3202,7 +3202,7 @@ bool jitWarmStep(struct GBA* gba) {
 	return false;
 }
 
-// With MAGGBA_STATS set, prints the counts when the recompiler is freed.
+// With ARMGBA_STATS set, prints the counts when the recompiler is freed.
 static void printStats(const struct Jit* jit) {
 	fprintf(stderr, "code writes: %llu other shape, %llu patchable, %llu same shape but compiled in; flushes: %llu requested %llu full\n",
 	        (unsigned long long) jit->writeReasons[0], (unsigned long long) jit->writeReasons[1], (unsigned long long) jit->writeReasons[2],
@@ -3318,7 +3318,7 @@ void jitDeinit(struct GBA* gba) {
 	if (!jit) {
 		return;
 	}
-	if (getenv("MAGGBA_STATS")) {
+	if (getenv("ARMGBA_STATS")) {
 		printStats(jit);
 	}
 	freeAll(jit);

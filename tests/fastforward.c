@@ -25,7 +25,7 @@ static bool environment(unsigned command, void* data) {
 		definitions = ((struct retro_core_options_v2*) data)->definitions;
 		// Frontends copy the labels; changing the core's pointers alone cannot update their menus.
 		for (const struct retro_core_option_v2_definition* d = definitions; d->key; ++d) {
-			if (!strcmp(d->key, "maggba_link_l2")) {
+			if (!strcmp(d->key, "armgba_link_l2")) {
 				for (unsigned i = 0; i < 2; ++i) snprintf(frontendLinkLabels[i], sizeof(frontendLinkLabels[i]), "%s", d->values[i].label);
 			}
 		}
@@ -37,12 +37,12 @@ static bool environment(unsigned command, void* data) {
 	case RETRO_ENVIRONMENT_GET_VARIABLE: {
 		struct retro_variable* v = data;
 		v->value = NULL;
-		if (!strcmp(v->key, "maggba_l2_r2")) v->value = triggers;
-		else if (!strcmp(v->key, "maggba_link_l2")) v->value = linkAction;
-		else if (!strcmp(v->key, "maggba_skip_bios")) v->value = "enabled";
-		else if (!strcmp(v->key, "maggba_bios")) v->value = "open-source";
-		else if (!strcmp(v->key, "maggba_cpu_core")) v->value = "interpreter";
-		else if (!strcmp(v->key, "maggba_gb_boot_rom")) v->value = "disabled";
+		if (!strcmp(v->key, "armgba_l2_r2")) v->value = triggers;
+		else if (!strcmp(v->key, "armgba_link_l2")) v->value = linkAction;
+		else if (!strcmp(v->key, "armgba_skip_bios")) v->value = "enabled";
+		else if (!strcmp(v->key, "armgba_bios")) v->value = "open-source";
+		else if (!strcmp(v->key, "armgba_cpu_core")) v->value = "interpreter";
+		else if (!strcmp(v->key, "armgba_gb_boot_rom")) v->value = "disabled";
 		else for (const struct retro_core_option_v2_definition* d = definitions; d && d->key; ++d) {
 			if (!strcmp(d->key, v->key)) { v->value = d->default_value; break; }
 		}
@@ -94,7 +94,7 @@ static const struct retro_core_option_v2_definition* definition(const char* key)
 }
 
 static void checkLinkLabels(const char* fastLabel, const char* layoutLabel) {
-	const struct retro_core_option_v2_definition* d = definition("maggba_link_l2");
+	const struct retro_core_option_v2_definition* d = definition("armgba_link_l2");
 	CHECK(!strcmp(d->values[0].label, fastLabel), "link fast-forward choice explains its availability");
 	CHECK(!strcmp(d->values[1].label, layoutLabel), "link previous-layout choice explains its availability");
 	CHECK(!strcmp(frontendLinkLabels[0], fastLabel), "frontend receives the refreshed fast-forward label");
@@ -107,7 +107,7 @@ static void singleConsole(const struct retro_game_info* game, bool advance) {
 	const uint16_t l2 = 1 << RETRO_DEVICE_ID_JOYPAD_L2, r2 = 1 << RETRO_DEVICE_ID_JOYPAD_R2, l3 = 1 << RETRO_DEVICE_ID_JOYPAD_L3;
 	triggers = "fast forward";
 	CHECK(retro_load_game(game), "load generated single-console ROM");
-	const struct retro_core_option_v2_definition* d = definition("maggba_l2_r2");
+	const struct retro_core_option_v2_definition* d = definition("armgba_l2_r2");
 	CHECK(!strcmp(d->desc, "L2/R2 Action"), "trigger option names the action being chosen");
 	const char* values[] = { "fast forward", "toggle", "turbo", "off" };
 	const char* labels[] = { "Fast-Forward (Hold)", "Fast-Forward (Toggle)", "Turbo L/R", "Off" };
@@ -172,8 +172,8 @@ int main(void) {
 	gba[0xbd] = -sum - 0x19;
 	gb[0x100] = 0xc3; gb[0x101] = 0x50; gb[0x102] = 1; gb[0x150] = 0x18; gb[0x151] = 0xfe;
 	for (unsigned i = 0x134; i <= 0x14c; ++i) gb[0x14d] = gb[0x14d] - gb[i] - 1;
-	struct retro_game_info games[] = { { "/tmp/maggba-trigger-test.gba", gba, sizeof(gba), NULL },
-	                                 { "/tmp/maggba-trigger-test.gb", gb, sizeof(gb), NULL } };
+	struct retro_game_info games[] = { { "/tmp/armgba-trigger-test.gba", gba, sizeof(gba), NULL },
+	                                 { "/tmp/armgba-trigger-test.gb", gb, sizeof(gb), NULL } };
 	singleConsole(&games[0], true); singleConsole(&games[1], false);
 	triggers = "off";
 	struct retro_game_info linked[] = { games[0], games[0] };

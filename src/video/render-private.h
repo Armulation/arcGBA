@@ -4,8 +4,8 @@
  * This Source Code Form is subject to the terms of the Mozilla Public
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
-#ifndef MAGGBA_RENDER_PRIVATE_H
-#define MAGGBA_RENDER_PRIVATE_H
+#ifndef ARMGBA_RENDER_PRIVATE_H
+#define ARMGBA_RENDER_PRIVATE_H
 
 #include "gba.h"
 
@@ -255,19 +255,19 @@ static inline void compositeNoBlendNoObjwin(struct Renderer* renderer, int x, ui
 }
 
 // SIMD versions of the hot paths: AVX2 (chosen at run time) on x86-64, NEON on AArch64 and ARMv7.
-#if (defined(__x86_64__) || defined(__ARM_NEON)) && !defined(MAGGBA_NO_SIMD)
+#if (defined(__x86_64__) || defined(__ARM_NEON)) && !defined(ARMGBA_NO_SIMD)
 #define RENDER_SIMD 1
 #else
 #define RENDER_SIMD 0
 #endif
 // Affine and 256-color text backgrounds under the object window: NEON only, so far.
-#if defined(__ARM_NEON) && !defined(MAGGBA_NO_SIMD)
+#if defined(__ARM_NEON) && !defined(ARMGBA_NO_SIMD)
 #define RENDER_SIMD_OBJWIN 1
 #else
 #define RENDER_SIMD_OBJWIN 0
 #endif
 // Mode 4 with mosaic: only AVX2 beats the scalar loop; on the A55, the NEON path was 3-5% slower.
-#if defined(__x86_64__) && !defined(MAGGBA_NO_SIMD)
+#if defined(__x86_64__) && !defined(ARMGBA_NO_SIMD)
 #define RENDER_SIMD_MOSAIC 1
 #else
 #define RENDER_SIMD_MOSAIC 0

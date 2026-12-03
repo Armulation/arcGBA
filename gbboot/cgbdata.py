@@ -1,4 +1,4 @@
-# cgbdata.py out.inc: the data for magGBA's Game Boy Color boot ROM (cgb.asm).
+# cgbdata.py out.inc: the data for armGBA's Game Boy Color boot ROM (cgb.asm).
 # The art: "ARMGBC" at full size in a picture of TITLE_COLUMNS tile columns by 3 tile rows, made of
 # two layers. Most letters are drawn at half size and doubled by the boot ROM, stored as the
 # cartridge's logo is: a block of 4x4 of their pixels, a tile on screen, is its 4 rows a nibble each,

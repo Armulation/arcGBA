@@ -1,36 +1,36 @@
-# magGBA
+# armGBA
 
 A Game Boy Advance, Game Boy, Game Boy Color and Mega Duck libretro core for low-power handhelds.
 
-magGBA builds on other projects. Parts of its Game Boy Advance side come from mGBA (Jeffrey Pfau and
+armGBA builds on other projects. Parts of its Game Boy Advance side come from mGBA (Jeffrey Pfau and
 contributors), notably the renderer, cheat engine, sound channels and save chips, and mGBA is the
-reference it's tested against. Game Boy and Game Boy Color games run on armGB, magGBA's own Game Boy
+reference it's tested against. Game Boy and Game Boy Color games run on armGB, armGBA's own Game Boy
 core.
 See Credits for the full list.
 
-magGBA adds a recompiler for the Game Boy Advance's CPU, so games run with headroom on slow handheld
+armGBA adds a recompiler for the Game Boy Advance's CPU, so games run with headroom on slow handheld
 chips such as the Cortex-A35 and Cortex-A55. It stays accurate wherever a game could notice:
 interrupts, DMA, timers and what's on screen all happen when they would on the hardware.
 
 ## Legal
 
-- **Your own games.** magGBA comes with no games and doesn't download any. Play only games you own,
-  dumped from your own cartridges or bought legally. magGBA doesn't support or promote piracy.
+- **Your own games.** armGBA comes with no games and doesn't download any. Play only games you own,
+  dumped from your own cartridges or bought legally. armGBA doesn't support or promote piracy.
 - **Nothing is shared in multiplayer.** Netplay never sends a game, a BIOS, a boot ROM or a cheat
   cartridge's ROM; each player uses their own files.
   - In Together and Off, every device runs every player's console, so every player needs their own
     legally owned copy of every game in the session, including player 2's game when it differs.
   - A host on Nintendo's BIOS or boot ROM needs joiners with their own copy of the same file.
-    magGBA's open-source BIOS and boot ROMs are built in, so every device has those.
+    armGBA's open-source BIOS and boot ROMs are built in, so every device has those.
   - In Separate, only what the game itself sends over the emulated link cable crosses the network,
     such as a single-pak game's program, as on the real hardware.
-- **Not Nintendo.** magGBA is an independent project, not affiliated with or endorsed by Nintendo.
+- **Not Nintendo.** armGBA is an independent project, not affiliated with or endorsed by Nintendo.
   Game Boy, Game Boy Pocket, Game Boy Light, Game Boy Color and Game Boy Advance are trademarks of
   Nintendo, and the consoles' BIOS and boot ROMs are Nintendo's copyright.
-- **Not the cheat cartridges' makers.** magGBA isn't affiliated with or endorsed by Datel, InterAct,
+- **Not the cheat cartridges' makers.** armGBA isn't affiliated with or endorsed by Datel, InterAct,
   Galoob, Blaze, Pelican or Future Console Design. Action Replay, GameShark, Game Genie, Xploder and
-  CodeBreaker are trademarks of their owners, named here only to say which cartridges magGBA runs,
-  and the cartridges' programs are their makers' copyright. magGBA comes with none of them.
+  CodeBreaker are trademarks of their owners, named here only to say which cartridges armGBA runs,
+  and the cartridges' programs are their makers' copyright. armGBA comes with none of them.
 
 ## Controls
 
@@ -77,13 +77,13 @@ standalone frontend shows as one page with headers.
 | Category | Option | Console | Values (default first) |
 | --- | --- | --- | --- |
 | System | Skip BIOS Intro | Game Boy Advance | Off, On |
-| | BIOS (applies on restart) | Game Boy Advance | Nintendo's (System Folder), magGBA's (Built In) |
+| | BIOS (applies on restart) | Game Boy Advance | Nintendo's (System Folder), armGBA's (Built In) |
 | | CPU Clock | Both | 100%, 25% to 400% in steps of 25% |
 | | CPU Clock During Boot | Both | 100%, CPU Clock (with CPU Clock not at 100%) |
 | | CPU Emulation | Game Boy Advance | Recompiler, Interpreter |
 | | Low Memory (applies when a game is opened) | Game Boy Advance | Off, On |
 | | Game Boy Model (applies on restart) | Game Boy | Auto, Game Boy, Game Boy Pocket / Light, Game Boy Color, Game Boy Advance |
-| | Game Boy Boot ROM (applies on restart) | Game Boy | Nintendo's (System Folder), magGBA's (Built In), Off |
+| | Game Boy Boot ROM (applies on restart) | Game Boy | Nintendo's (System Folder), armGBA's (Built In), Off |
 | | Mega Duck Laptop (applies on restart) | Mega Duck | Auto (for `.md0`), On, Off |
 | | Mega Duck Laptop Printer (applies on restart) | Mega Duck | Two Pass, One Pass, None |
 | | Mega Duck Laptop Speech (applies on restart) | Mega Duck | Spanish (Super QuiQue), German (Super Junior) |
@@ -166,7 +166,7 @@ standalone frontend shows as one page with headers.
 | | Receive Saves Into | Both | Auto (default), Your Save, Player 2's to Player 4's Save (Save Manager) |
 | Saves: Settings | Keep My Netplay Progress | Both | Off (default), On |
 | | New Players' Saves (applies on restart) | Both | Create New Save, Copy Player 1's Save (Together) |
-| | Player 1's Save Folder (applies when a game starts) | Both | Save Folder, magGBA/Player 1 Folder |
+| | Player 1's Save Folder (applies when a game starts) | Both | Save Folder, armGBA/Player 1 Folder |
 | | Backups Kept | Both | 10, 5, 20, All |
 | | Backups Listed | Both | 10, 20, 40, 80, 126 |
 | | Safe Saves | Both | Off, On; On by default |
@@ -296,8 +296,8 @@ times; Interlaced Rows may fall on the other set of rows, as RetroArch counts fr
 LCD Ghosting is at 100% in every preset; its shader parameter turns it down or off.
 The second draws the grid, with Pixel Gaps, Subpixels (and Subpixel Order) and the pixel shadow.
 
-For slower GPUs, the `.glslp` `*-fast` presets use `maggba-lcd-fade-fast.glsl` and
-`maggba-lcd-fast.glsl`. They keep the same screen colors, gaps and ghosting controls, but approximate
+For slower GPUs, the `.glslp` `*-fast` presets use `armgba-lcd-fade-fast.glsl` and
+`armgba-lcd-fast.glsl`. They keep the same screen colors, gaps and ghosting controls, but approximate
 ghosting directly in gamma-encoded color, use gamma-encoded brightness compensation, and omit pixel
 shadows and subpixels to reduce per-pixel work and texture reads. Their grid uses fractional gap
 coverage to smooth lines at non-integer scales, and compensates brightness using average gap coverage.
@@ -325,7 +325,7 @@ software renderer, LCD Effects is Off or CPU.
     cmake -S . -B build -G Ninja
     ninja -C build
 
-This makes `maggba_libretro.so`. `libretro/maggba_libretro.info` goes in RetroArch's info directory.
+This makes `armgba_libretro.so`. `libretro/armgba_libretro.info` goes in RetroArch's info directory.
 
 The recompiler has backends for x86-64, AArch64 and 32-bit ARM (ARMv7 with NEON). For a 32-bit ARM
 device such as the Miyoo Mini, cross-compile with that device's own toolchain file, which sets
@@ -335,10 +335,10 @@ device such as the Miyoo Mini, cross-compile with that device's own toolchain fi
         -DCMAKE_C_FLAGS="-march=armv7-a -mfpu=neon -mfloat-abi=hard"
     ninja -C build-armv7
 
-On any other CPU, or with `-DMAGGBA_JIT=OFF`, the exact CPU runs everything.
+On any other CPU, or with `-DARMGBA_JIT=OFF`, the exact CPU runs everything.
 
 For RetroArch on Android, build with the NDK for `arm64-v8a`, `armeabi-v7a` or `x86_64`. The core is
-then named `maggba_libretro_android.so`:
+then named `armgba_libretro_android.so`:
 
     cmake -S . -B build-android -DCMAKE_TOOLCHAIN_FILE=<NDK>/build/cmake/android.toolchain.cmake \
         -DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=android-24
@@ -346,22 +346,22 @@ then named `maggba_libretro_android.so`:
 
 ## Standalone frontend
 
-`maggba`, magGBA's own frontend, runs a game in a window with SDL2, without RetroArch. It is
-Magulators' app (the `magulators` submodule), which magN64 shares. magGBA gives it its names and
+`armgba`, armGBA's own frontend, runs a game in a window with SDL2, without RetroArch. It is
+Armulators' app (the `armulators` submodule), which armN64 shares. armGBA gives it its names and
 systems (`app.cmake`), and the Game Boy screens' LCD effects and the netplay rules (`app/`):
 
     git submodule update --init
-    cmake -S . -B build -G Ninja -DMAGGBA_SDL=ON
-    ninja -C build maggba-sdl
+    cmake -S . -B build -G Ninja -DARMGBA_SDL=ON
+    ninja -C build armgba-sdl
 
-`magulators/package/appimage/build.sh`, then `package.sh` beside it, make AppImages for x86-64 and
+`armulators/package/appimage/build.sh`, then `package.sh` beside it, make AppImages for x86-64 and
 64-bit ARM in a Debian 11 container (Docker), with SDL2 built in. They need only glibc 2.29 or
-later. `magulators/package/android/build.sh` makes the Android APK. They put their output in
+later. `armulators/package/android/build.sh` makes the Android APK. They put their output in
 `build-appimage/` and `build-android/`.
 
 ### Running and controls
 
-Run `maggba game.gba` (or a `.gb`, `.gbc`, `.zip` or `.7z` file), or drop a game on the window. Esc,
+Run `armgba game.gba` (or a `.gb`, `.gbc`, `.zip` or `.7z` file), or drop a game on the window. Esc,
 a controller's Hotkey + X or a right-click opens the menu. The menu changes all of the controls
 below, the Hotkey included.
 
@@ -451,7 +451,7 @@ second press, as the bottom left says.
 
 ### Netplay
 
-The frontend's netplay connects maggba to maggba. Its page puts hosting and joining first and its
+The frontend's netplay connects armgba to armgba. Its page puts hosting and joining first and its
 settings last, as RetroArch's does. The settings include Link Mode and Shared Controls, as on Core's
 Link page, and Keep My Netplay Progress, as on Core's Saves page. Create a Host Session links the
 devices as Link Mode says:
@@ -469,7 +469,7 @@ as the session starts, so every device runs them alike. Changing them during a s
 on the host's device too; a device's own settings apply again when it loads a game.
 
 Off and Together need no game loaded to join. The host's game loads from your folders by its file
-name, if your file is the same as the host's. maggba looks beside your game, in the game list's
+name, if your file is the same as the host's. armgba looks beside your game, in the game list's
 folder, in the Game Boy, Game Boy Color and Game Boy Advance folders, and in the Games folder two
 levels down. If no file by that name is found, the game list opens so you can pick your copy.
 Separate needs your own game, or Your Cartridge: Removed.
@@ -486,7 +486,7 @@ progress becomes their save as they leave.
 A device that joined Off or Together plays on when the session ends, whether it left or the host
 did, with the controller still on its player. The game it ran was the host's, so it keeps no state
 of it. In RetroArch the core does the same when RetroArch's netplay ends (in RetroArch newer than
-1.22.2, as ROCKNIX ships). Either way, the session's saves are kept in magGBA/Remote.
+1.22.2, as ROCKNIX ships). Either way, the session's saves are kept in armGBA/Remote.
 
 Start Save Manager closes the game for Save Manager (see Backups below). From the command line,
 `--host` (as Link Mode says), `--host-off`, `--host-together`, `--host-separate` and `--connect
@@ -495,21 +495,21 @@ the system's libcurl, and recording needs its ffmpeg.
 
 ### Files
 
-The frontend's settings are in `~/.config/maggba/frontend.cfg`, the core's options in
-`~/.config/maggba/maggba.cfg` and the recent games in `~/.config/maggba/recent.txt`. BIOS and boot
-ROM files go in `~/.config/maggba/system`, and saves, states, screenshots and cheats in
-`~/.local/share/maggba`.
+The frontend's settings are in `~/.config/armgba/frontend.cfg`, the core's options in
+`~/.config/armgba/armgba.cfg` and the recent games in `~/.config/armgba/recent.txt`. BIOS and boot
+ROM files go in `~/.config/armgba/system`, and saves, states, screenshots and cheats in
+`~/.local/share/armgba`.
 
 On ROCKNIX, the frontend follows ROCKNIX's other standalone emulators: BIOS files come from
 `roms/bios`, saves sit beside the games, states go in `roms/savestates` by console (`gba`, `gb`,
 `gbc`) and screenshots in `roms/screenshots`. General's Saves and Folders changes each of these to
-magGBA's own folder, a folder you type in, or, for saves, In Game Folder, beside each game. The app
+armGBA's own folder, a folder you type in, or, for saves, In Game Folder, beside each game. The app
 never reads RetroArch's settings.
 
 ## BIOS and boot ROMs
 
 Game Boy Advance games run on Nintendo's `gba_bios.bin` from the system directory when it's there
-and BIOS is set to Nintendo's. Otherwise they run on magGBA's own open-source BIOS, built into the
+and BIOS is set to Nintendo's. Otherwise they run on armGBA's own open-source BIOS, built into the
 core. Its splash lasts as long as Nintendo's logo, and a game starts on the same cycle.
 
 Game Boy boot ROMs are optional, looked for under these names in this order:
@@ -522,9 +522,9 @@ Game Boy boot ROMs are optional, looked for under these names in this order:
 
 With Game Boy Boot ROM set to Nintendo's, the boot ROM is used under whichever of these names it
 has. A SameBoy boot ROM under one of them is used only where Nintendo's isn't there. With neither,
-magGBA's own starts the game.
+armGBA's own starts the game.
 
-magGBA's own boot ROMs (`gbboot/`, built into the core) are the same size as Nintendo's and run on
+armGBA's own boot ROMs (`gbboot/`, built into the core) are the same size as Nintendo's and run on
 the hardware. On the Game Boy and the Pocket, in 256 bytes, the cartridge's logo scrolls down as it
 does on Nintendo's. On the Game Boy Color and Game Boy Advance, in 2,304 bytes, "ARMGBC" comes in
 over the cartridge's logo where Nintendo's title would. They take as long as Nintendo's, to the
@@ -552,7 +552,7 @@ sector erase, as in mGBA.
 
 A Game Boy cartridge's clock (MBC3 or HuC3) is kept in the `.rtc` file and moves on by the time the
 game was off. gambatte-libretro and mGBA read the same file: gambatte-libretro its first 8 bytes,
-and mGBA the MBC3 registers after them. magGBA reads either core's own file too. A host clock that
+and mGBA the MBC3 registers after them. armGBA reads either core's own file too. A host clock that
 was never set, or that went back, adds no time. While a game runs, its clock follows the device's
 time, so fast-forward and pauses don't move it, and a loaded state leaves an MBC3 clock as it is.
 
@@ -583,7 +583,7 @@ the same. Every player needs the same Clock options.
 
 ### Game Boy Advance cartridge hardware
 
-magGBA has the Matrix mapper of the 64 MiB Game Boy Advance Video cartridges, the bank register of
+armGBA has the Matrix mapper of the 64 MiB Game Boy Advance Video cartridges, the bank register of
 multi-game cartridges, Vast Fame's protection, and the mirrored ROM of the Classic NES Series. It
 also has, as mGBA does, the light sensor, gyro, tilt sensor and rumble motor some cartridges carry.
 A stick moves them the way mGBA's SDL frontend scales a stick.
@@ -596,7 +596,7 @@ a strip at a time. A card waits until the e-Reader scans.
 
 ### Cheat cartridges
 
-magGBA runs cheat cartridges as the cartridge itself, with a game plugged in on top: Datel's Action
+armGBA runs cheat cartridges as the cartridge itself, with a game plugged in on top: Datel's Action
 Replays (the GameShark ones among them), Galoob's Game Genie, Blaze's Xploder GB and Xploder
 Advance (and GameTech's X-Terminator Advance, the Xploder Advance in Japanese), and Pelican's
 CodeBreaker. Load the cheat cartridge's ROM and pick the game with Game on
@@ -614,13 +614,13 @@ and the Xploder GB) take it from Cheat Cartridge Button (R3 or L3), and on the G
 Cheat Cartridge Menu. A cheat cartridge plays on one console, as a Mega Duck does: Link Mode
 Together starts no other consoles with one. Cheats for the game on top can come from RetroArch's
 cheat database (its .cht files), for the Game Genie (Game Genie Code 1, 2 and 3) and the others
-(Import Cheats from RetroArch): magGBA finds it where RetroArch's own settings say
+(Import Cheats from RetroArch): armGBA finds it where RetroArch's own settings say
 (cheat_database_path in retroarch.cfg), or where RetroArch keeps it by default, and takes the files
 for the game's title and one of its regions. In RetroArch without it, Online Updater > Update Cheats
 gets it (load the game again for the Game Genie's lists). Without it (on Android, or with no RetroArch), the
 standalone app downloads it for Import Cheats from RetroArch as RetroArch's Online Updater does
 (libretro's cheats.zip, about 40 MB), keeps the Game Boy, Game Boy Color and Game Boy Advance cheats
-in ~/.local/share/maggba/cheat-database, and downloads it again once it's a month old (or with
+in ~/.local/share/armgba/cheat-database, and downloads it again once it's a month old (or with
 Download Cheat Database Again, in Extras > Cheats or Game > Cheats > RetroArch Cheats); if
 libretro's server can't be reached, it takes just the game's files from libretro-database on GitHub.
 The Game Genie's codes use that copy once it's there. RetroArch names its Game Boy Advance files by title
@@ -629,7 +629,7 @@ checksum of the game's first 64 KiB): "Advance Wars (USA, Europe)" is for USA Re
 for the game on top, the import takes those for its build when there are any; otherwise it takes the
 others and notes they were written for another version, as Cheats for the Game on Top in
 the standalone app does. Codes usually carry over between versions that keep the same memory, as
-RetroArch's own cheats do (neither it nor magGBA's cheat engine checks the build); one that does
+RetroArch's own cheats do (neither it nor armGBA's cheat engine checks the build); one that does
 nothing on another version may be why. The save keeps its size whatever the cartridge holds,
 and an import adds only the cheats it doesn't have, and says how many can't go in the cartridge. A
 cheat whose value RetroArch leaves to fill (an XX, YY or ?? in a CodeBreaker code's 4 digits or a
@@ -637,7 +637,7 @@ GameShark code's second byte, such as a Level Modifier) goes in with 0 there, wh
 menus can change, and the message says how many did and where the value goes (VV in a GameShark
 code's 01 VV AAAA, VVVV in a CodeBreaker code's 8AAAAAAA VVVV; the Game Boy Advance Action Replays
 and GameShark keep their codes encrypted, so there the value stays 0, and Game > Cheats > RetroArch
-Cheats in the standalone app adds the cheat to magGBA's own list, which asks for one); those that can't go in have one in an address,
+Cheats in the standalone app adds the cheat to armGBA's own list, which asks for one); those that can't go in have one in an address,
 or are in a form the import doesn't read (the Action Replay's and GameShark's own
 codes, the Xploder GB's $ codes) or, on the Action Replays and the MAX, of a kind beyond their writes of
 8 and 16 bits (conditions, slides, fills), which the CodeBreaker, Xploder Advance and X-Terminator take
@@ -675,9 +675,9 @@ added and switched on there, and Start Game runs the game with them. As it start
 how to use the one loaded: where its game comes from if there's none on top, and which core options
 reach its menu, switch or button.
 
-The cartridge's hardware isn't documented; magGBA follows what its program does with it:
+The cartridge's hardware isn't documented; armGBA follows what its program does with it:
 
-- its flash chip, where it keeps its code lists and settings, kept by magGBA in the Action Replay's
+- its flash chip, where it keeps its code lists and settings, kept by armGBA in the Action Replay's
   save file (a save file of another size, from before, is left alone);
 - the register that shows the program or the game, and the six patch registers that put the hook
   (a branch to the code engine) into the game;
@@ -747,7 +747,7 @@ Action Replay takes them in its empty code slots, as many as its four hold; it d
 has shown, as its program clears its codes the first time it starts.
 
 Not covered: the Action Replay Pro (World) dump is the first 16 KiB of a chip of at least 56 KiB.
-Its program calls code and takes pictures from the rest, so its screens can't show; magGBA says so as
+Its program calls code and takes pictures from the rest, so its screens can't show; armGBA says so as
 it loads. The GameShark (USA) for Game Boy is a bad dump (one bank repeated). The PC link (codes
 from a computer, and game-save backups to it) isn't emulated.
 
@@ -783,7 +783,7 @@ RetroArch's cheat database has for the game on top, under the game's name: those
 console restarts, so it reads them, and a notification says how many went in. Their names are cut to
 the 17 characters a row shows.
 
-The dumps hold its program alone (128 KiB), not the cheats that came with it; magGBA starts it with
+The dumps hold its program alone (128 KiB), not the cheats that came with it; armGBA starts it with
 an empty cheat list after the program, which the update fills. Its flash chip (256 KiB) is kept in
 its save file, and states keep the rest, as for an Action Replay. As its program uses the
 cartridge: registers at 0000-0007 (its RAM's first 8 KiB over 0000-1FFF for its hook, the game's
@@ -816,7 +816,7 @@ the trigger, showing the game's code again. Only those 32 bytes (and the engine)
 CPU, which tells the cartridge when it reaches the trigger; the rest of the game stays compiled, so
 codes cost next to nothing. Their flash chip is kept in their save file, and states keep the rest.
 The Xploder Advance (Europe) dump is a byte short, X-Men's number of codes, where its code list
-ends, and hangs at start-up; magGBA puts the byte back as it loads (the Alt dump is whole). Their
+ends, and hangs at start-up; armGBA puts the byte back as it loads (the Alt dump is whole). Their
 link to a PC, and copying the program to another cartridge on top, aren't emulated.
 
 Import Cheats from RetroArch adds the CodeBreaker cheats RetroArch's cheat database has for the game
@@ -831,7 +831,7 @@ The GameShark MX (USA) for the Game Boy Color is no cheat cartridge but InterAct
 
 ### Game Boy and Game Boy Color
 
-These run on armGB (`src/gb/`), magGBA's own Game Boy core, with SameBoy as its timing reference. It
+These run on armGB (`src/gb/`), armGBA's own Game Boy core, with SameBoy as its timing reference. It
 has mappers for unlicensed cartridges too: Sachen,
 TAMA5, MBC6, MBC7, Vast Fame, and the BBD, Hitek, Sintax, Li Cheng, NT and Makon families.
 
@@ -841,7 +841,7 @@ TAMA5, MBC6, MBC7, Vast Fame, and the BBD, Hitek, Sintax, Li Cheng, NT and Makon
   photos of real ones.
 - Grayscale is gambatte-libretro's.
 - The Game Boy Color and Game Boy Advance color correction is SameBoy's.
-- The built-in boot ROMs are magGBA's own.
+- The built-in boot ROMs are armGBA's own.
 
 The Game Boy Printer (Game Boy Printer option, Link Mode Off) follows Pan Docs' description: its
 status, the print command's palette and exposure, compressed image data, and a packet dropped after
@@ -852,7 +852,7 @@ it, since the real printer's speed isn't documented.
 ### Mega Duck
 
 The Mega Duck (and Cougar Boy) is an original Game Boy with its I/O registers moved, some of their
-bits rearranged, its own cartridges and no boot ROM. magGBA runs it on armGB, as
+bits rearranged, its own cartridges and no boot ROM. armGBA runs it on armGB, as
 bbbbbr's megaduck-info documents the hardware:
 
 - A `.bin` without a Game Boy or Game Boy Advance header is a Mega Duck game. `.duck`, `.md0`,
@@ -888,7 +888,7 @@ the buttons. The laptops' system ROMs aren't included.
 
 Link Mode picks how consoles link. Off, the default, is one console, with RetroArch's usual netplay.
 There, Shared Controls lets more players play it, and the first time another player's buttons do
-nothing, magGBA says so.
+nothing, armGBA says so.
 
 | You want to... | Use |
 | --- | --- |
@@ -909,11 +909,11 @@ netplay, where the link never waits on the network. Every device needs every gam
 - Three or four consoles are shown in a grid.
 - Player 2's game is picked with Player 2's Game; players 3 and 4 play player 1's.
 - A player on player 1's game gets a save of their own, under the game's file name in the save
-  folder's magGBA/Player 2 to Player 4 folders. It starts new, or as a copy of player 1's, as New
+  folder's armGBA/Player 2 to Player 4 folders. It starts new, or as a copy of player 1's, as New
   Players' Saves says.
 - In netplay the session runs the host's games and saves, and the host writes the players' saves as
   the game closes. A device that joined keeps its own saves as they were, and the session's in the
-  save folder's magGBA/Remote folders (see Backups).
+  save folder's armGBA/Remote folders (see Backups).
 
 **Separate:** each device runs its own player's console, with their own game and save, and the cable
 crosses RetroArch's netplay. Players can run different games, such as two versions of a game that
@@ -928,15 +928,15 @@ the other end, so a slow network stalls the cable.
 
 Single-pak games send a program over the cable to consoles with no cartridge, as on the real
 hardware. In Separate, the player without the game needs no game file: RetroArch's Start Core starts
-magGBA with no cartridge before they join, and in the app, Netplay's Your Cartridge: Removed does
+armGBA with no cartridge before they join, and in the app, Netplay's Your Cartridge: Removed does
 the same (`--connect ADDRESS --no-cartridge`). Only what the game sends over the cable crosses the
-network; magGBA never sends a game file. In Together, where every device runs every console, each
+network; armGBA never sends a game file. In Together, where every device runs every console, each
 device needs the game, and Player 2's Game: No Cartridge starts player 2's console empty.
 
 Together and Off also need the same BIOS or boot ROM on every device. In the app, a host on
 Nintendo's turns away a player who doesn't have the same file, and tells both why; switching to
-magGBA's in Core > System lets everyone join. RetroArch doesn't check, so set the same BIOS or boot
-ROM on every device, or use magGBA's, which every device has.
+armGBA's in Core > System lets everyone join. RetroArch doesn't check, so set the same BIOS or boot
+ROM on every device, or use armGBA's, which every device has.
 
 The Game Boy Advance Wireless Adapter (GBA Link Port) works with Together and Separate, for games
 that use Nintendo's wireless library, including their Union Room trades. The Game Boy Four Player
@@ -945,13 +945,13 @@ Adapter works with Together, and three or four Game Boys always use it.
 ### Backups
 
 - **Back Up Save** copies a player's save, as it is, to a file named for the time, such as
-  `Game.20261018-153012.srm`, beside their save. Player 1's goes in the save folder's magGBA/Player
+  `Game.20261018-153012.srm`, beside their save. Player 1's goes in the save folder's armGBA/Player
   1 folder. The game carries on.
 - **Load Save** restores a backup as a player's save. With two or more players it can also give one
   player another's current save or backup, as Load Save Into says. It backs up the save it replaces
   first, then restarts that player's console. It isn't available during netplay.
 - **Remote saves:** a device that joined another's netplay session keeps that session's saves in
-  magGBA/Remote/Player 1 to Player 4, by the session's players, and Load Save lists them as Remote
+  armGBA/Remote/Player 1 to Player 4, by the session's players, and Load Save lists them as Remote
   Player 1 to 4. Unless Load Save Into names a player, each goes to the other person: Remote Player
   1 (the host) to player 2 here when there is one, and Remote Player 2 to player 1. Hosting and
   joining in turn passes both players' saves each way.
@@ -963,7 +963,7 @@ Adapter works with Together, and three or four Game Boys always use it.
   (RetroArch's Start Core, or the app's Start Save Manager on the Netplay page), host or join, then
   use Send Save, in Saves, to send one of the saves found. In RetroArch those are the saves in its
   saves folder and ROM folder, as its `retroarch.cfg` names them, and in their `gb`, `gbc` and `gba`
-  folders (on ROCKNIX, `roms/gba`, `gb` and `gbc`), with each folder's magGBA/Player 2 to 4 saves.
+  folders (on ROCKNIX, `roms/gba`, `gb` and `gbc`), with each folder's armGBA/Player 2 to 4 saves.
   In the app they are its own Saves folder and game folders, as Saves and Folders sets them. The
   other device puts the save where Receive Saves Into says, backing up the save it replaces. Auto
   takes a save to player 2's on the host, and to your own save on a device that joined. So before
@@ -971,7 +971,7 @@ Adapter works with Together, and three or four Game Boys always use it.
   back, or Keep My Netplay Progress brings it home by itself.
 - **Backups Kept:** 10 per player by default. A save that matches its newest backup isn't backed up
   again.
-- **Player 1's Save Folder** can keep player 1's save in magGBA/Player 1 too, beside the other
+- **Player 1's Save Folder** can keep player 1's save in armGBA/Player 1 too, beside the other
   players'. When it changes, the newer save is used.
 
 ### GameCube
@@ -1027,13 +1027,13 @@ Where the hardware gives no answer, these rules apply:
 
 ## Performance
 
-How much headroom magGBA leaves on a slow handheld: frames per second on one core, unthrottled, with
+How much headroom armGBA leaves on a slow handheld: frames per second on one core, unthrottled, with
 the cores ROCKNIX ships alongside for reference. Full speed is about 60. Game Boy Advance games ran
 9000 frames with scripted button presses, Game Boy games 3000 frames from power-on.
 
 Anbernic RG353M (RK3566, Cortex-A55 1.8 GHz), 14 October 2026:
 
-| Game Boy Advance game | magGBA | mGBA |
+| Game Boy Advance game | armGBA | mGBA |
 | --- | --- | --- |
 | A 3D action game drawn in software | 232 | 148 |
 | A racing game on a rotated, scaled background | 372 | 248 |
@@ -1041,7 +1041,7 @@ Anbernic RG353M (RK3566, Cortex-A55 1.8 GHz), 14 October 2026:
 | A turn-based strategy game | 320 | 202 |
 | A role-playing game with large battle effects | 549 | 347 |
 
-| Game Boy or Game Boy Color game | magGBA | Gambatte | mGBA |
+| Game Boy or Game Boy Color game | armGBA | Gambatte | mGBA |
 | --- | --- | --- | --- |
 | A puzzle game (Game Boy) | 1918 | 1669 | 857 |
 | A role-playing game (Game Boy) | 2555 | 1877 | 1206 |
@@ -1090,13 +1090,13 @@ Environment variables for working on the core, read at start:
 
 | Variable | Effect |
 | --- | --- |
-| `MAGGBA_STATS=1` | Recompiler counts at exit: blocks, exits, steps, code writes |
-| `MAGGBA_RENDER=reference` | Draw with mGBA's loops only; `=check` draws both ways and stops at the first difference |
-| `MAGGBA_PERFMAP=1` | Name compiled blocks in `/tmp/perf-<pid>.map` for `perf` |
-| `MAGGBA_DUMP=<dir>` | Write each compiled block's host code there, one file a block |
-| `MAGGBA_SMCLOG=1` | Log writes into compiled code |
-| `MAGGBA_STEP=<mask>` | Leave the instruction kinds in the hex mask to the exact CPU |
-| `MAGGBA_TRACE=<file>` (test tools) | Log each instruction and its time; `TRACE_FROM`, `TRACE_TIME` and `TRACE_COUNT` say where it starts and how long it runs |
+| `ARMGBA_STATS=1` | Recompiler counts at exit: blocks, exits, steps, code writes |
+| `ARMGBA_RENDER=reference` | Draw with mGBA's loops only; `=check` draws both ways and stops at the first difference |
+| `ARMGBA_PERFMAP=1` | Name compiled blocks in `/tmp/perf-<pid>.map` for `perf` |
+| `ARMGBA_DUMP=<dir>` | Write each compiled block's host code there, one file a block |
+| `ARMGBA_SMCLOG=1` | Log writes into compiled code |
+| `ARMGBA_STEP=<mask>` | Leave the instruction kinds in the hex mask to the exact CPU |
+| `ARMGBA_TRACE=<file>` (test tools) | Log each instruction and its time; `TRACE_FROM`, `TRACE_TIME` and `TRACE_COUNT` say where it starts and how long it runs |
 
 The test tools also need an mGBA source tree with `tests/mgba-oracle.patch` applied, and its
 `libmgba.a` built with `-DCOLOR_16_BIT`:
@@ -1109,7 +1109,7 @@ The test tools also need an mGBA source tree with `tests/mgba-oracle.patch` appl
 - A few unlicensed Game Boy Color cartridges with undocumented protection chips don't boot.
 - Four Game Boy Advances on one device need a fast device with four cores: each console runs on a
   core of its own, and while they link they often wait for each other.
-- The frontend's netplay connects only to another maggba, not to RetroArch.
+- The frontend's netplay connects only to another armgba, not to RetroArch.
 - Cheat codes mGBA can't run either (Action Replay's slowdown and disabling codes) are left out. A
   code that hooks one of the game's routines runs as the frame ends instead.
 
@@ -1120,7 +1120,7 @@ Code taken from other projects, each under its own license (see License):
 - **mGBA** (Jeffrey Pfau and contributors, MPL-2.0): the software renderer, bus and I/O behavior,
   save chips, the GPIO clock, the light sensor, gyro, tilt sensor and rumble, the Matrix and Vast
   Fame cartridge mappers, the save override list, the GBA sound channels, the cheat code decoders
-  and engine, the unlicensed Game Boy mapper tables, and its MBC3 `.rtc` layout, which magGBA's
+  and engine, the unlicensed Game Boy mapper tables, and its MBC3 `.rtc` layout, which armGBA's
   clock files carry too. It is also the yardstick the GBA side is compared with, through
   `tests/mgba-oracle.patch`.
 - **SameBoy** (Lior Halphon, MIT): armGB's CPU access and HALT timing and its PPU's STAT logic and
@@ -1131,17 +1131,17 @@ Code taken from other projects, each under its own license (see License):
   `libretro/megaduck/megaduck_laptop*.c`, and its keyboard map.
 - **libretro** (MIT): `libretro/libretro.h`.
 - **RetroArch** (MIT, public domain): libretro-common and the LZMA SDK as RetroArch carries them, in
-  `libretro/deps/` (see its README), and rcheevos, in Magulators' `deps/`.
-- **stb_truetype** (Sean Barrett, public domain or MIT): the frontend's text, in Magulators' `app/`.
+  `libretro/deps/` (see its README), and rcheevos, in Armulators' `deps/`.
+- **stb_truetype** (Sean Barrett, public domain or MIT): the frontend's text, in Armulators' `app/`.
 - **Inter** (The Inter Project Authors) and **Chakra Petch** (The Chakra Petch Project Authors),
-  OFL-1.1: the frontend's fonts, in Magulators' `app/fonts/`.
+  OFL-1.1: the frontend's fonts, in Armulators' `app/fonts/`.
 
 Read for how the hardware behaves, without code taken:
 
 - **NanoBoyAdvance** (fleroviux): its hardware test ROMs, which the sprite mosaic rule was worked
   out from, and its renderer, read for when a layer switched on mid-line shows.
 - **hhugboy** (taizou): how unlicensed Game Boy cartridges are detected and banked.
-- **gambatte-libretro**: its `.rtc` layout, which magGBA's clock files share, its turbo buttons and
+- **gambatte-libretro**: its `.rtc` layout, which armGBA's clock files share, its turbo buttons and
   their period, and its Grayscale palette.
 - **pret/pokecrystal** and **pret/pokegold**: how the games they decompile check the clock.
 - **gpSP**: fast-forward on a held button.
@@ -1153,7 +1153,7 @@ suite and its Game Boy test collection (Blargg's tests, Gekkio's Mooneye, LIJI's
 
 ## AI assistance
 
-magGBA was written with heavy use of an AI coding assistant, Anthropic's Claude (through Claude
+armGBA was written with heavy use of an AI coding assistant, Anthropic's Claude (through Claude
 Code). Most of the code, comments and documentation were drafted by it at Magnominus's direction. He
 chose what to build and decides what goes in. Each change was tested on his PCs and handhelds first,
 and the accuracy and speed claims here come from those tests, listed above, not from the assistant's
@@ -1162,7 +1162,7 @@ word.
 ## License
 
 Distributed under the GNU General Public License, version 2 or later (`LICENSE`), because armGB
-(`src/gb/`) and Magulators are. Each part keeps its own notice:
+(`src/gb/`) and Armulators are. Each part keeps its own notice:
 
 | Part | License |
 | --- | --- |
@@ -1171,6 +1171,6 @@ Distributed under the GNU General Public License, version 2 or later (`LICENSE`)
 | `libretro/libretro.h` | MIT |
 | `libretro/deps/` | MIT and public domain, as each file states |
 | `app/`, `app.cmake`, `shaders/`, `bios/`, `gbboot/` | Mozilla Public License 2.0 |
-| `magulators/` | its own notices: GNU GPL, version 2 or later, with the fonts under the SIL Open Font License 1.1 and its `deps/` MIT and public domain |
+| `armulators/` | its own notices: GNU GPL, version 2 or later, with the fonts under the SIL Open Font License 1.1 and its `deps/` MIT and public domain |
 | The Game Boy palettes (other than Grayscale) and color curves in `libretro/gb-armgb.c` | MIT, from SameBoy (Lior Halphon) |
 | `libretro/megaduck/megaduck_laptop*` | Expat, from Super Junior SameDuck (`libretro/megaduck/LICENSE`) |

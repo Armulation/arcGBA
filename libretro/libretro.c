@@ -4,7 +4,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
-// The libretro core. Game Boy Advance games run on magGBA; Game Boy and Game Boy Color games run on
+// The libretro core. Game Boy Advance games run on armGBA; Game Boy and Game Boy Color games run on
 // armGB (src/gb).
 
 #include "libretro.h"
@@ -466,17 +466,17 @@ void retro_set_environment(retro_environment_t callback) {
 	}
 	// The options whose choices the core fills in, with a frontend that takes them.
 	if (optionsGive(callback)) {
-		secondOption = optionDefinition("maggba_player2_game");
-		slotOption = optionDefinition("maggba_megaduck_slot");
-		replayOption = optionDefinition("maggba_action_replay_game");
-		genieOptions[0] = optionDefinition("maggba_game_genie_code_1");
-		genieOptions[1] = optionDefinition("maggba_game_genie_code_2");
-		genieOptions[2] = optionDefinition("maggba_game_genie_code_3");
+		secondOption = optionDefinition("armgba_player2_game");
+		slotOption = optionDefinition("armgba_megaduck_slot");
+		replayOption = optionDefinition("armgba_action_replay_game");
+		genieOptions[0] = optionDefinition("armgba_game_genie_code_1");
+		genieOptions[1] = optionDefinition("armgba_game_genie_code_2");
+		genieOptions[2] = optionDefinition("armgba_game_genie_code_3");
 		findSaveOptions();
 	}
 	// Low Memory: the frontend gives the core the game's path, and the core maps the file.
 	static const struct retro_system_content_info_override mapped[] = { { "gba|bin", true, false }, { NULL, false, false } };
-	if (optionIs("maggba_low_memory", "enabled")) {
+	if (optionIs("armgba_low_memory", "enabled")) {
 		callback(RETRO_ENVIRONMENT_SET_CONTENT_INFO_OVERRIDE, (void*) mapped);
 	}
 }
@@ -506,7 +506,7 @@ unsigned retro_api_version(void) {
 
 void retro_get_system_info(struct retro_system_info* info) {
 	memset(info, 0, sizeof(*info));
-	info->library_name = "magGBA";
+	info->library_name = "armGBA";
 	info->library_version = "2.1.1";
 	info->valid_extensions = "gba|bin|gb|gbc|gb2|gba2|duck|md0|md1|md2|md20s|md25s";
 	info->need_fullpath = false;
@@ -913,7 +913,7 @@ static bool displaySize(unsigned* width, unsigned* height) {
 // Screen Size for Fit Screen: the frontend's, else the display's own (else 1280x720), one listed, or
 // Custom's, set as hundreds, tens and even ones so any size can be picked from short lists.
 static void readScreenSize(unsigned* width, unsigned* height) {
-	const char* const size = option("maggba_lcd_screen");
+	const char* const size = option("armgba_lcd_screen");
 	unsigned w = 1280, h = 720;
 	if ((!size || !strcmp(size, "auto")) && libretroLcdScreenWidth && libretroLcdScreenHeight) {
 		w = libretroLcdScreenWidth;
@@ -921,8 +921,8 @@ static void readScreenSize(unsigned* width, unsigned* height) {
 	} else if (!size || !strcmp(size, "auto")) {
 		displaySize(&w, &h);
 	} else if (!strcmp(size, "custom")) {
-		const char* const width[3] = { option("maggba_lcd_width_hundreds"), option("maggba_lcd_width_tens"), option("maggba_lcd_width_ones") };
-		const char* const height[3] = { option("maggba_lcd_height_hundreds"), option("maggba_lcd_height_tens"), option("maggba_lcd_height_ones") };
+		const char* const width[3] = { option("armgba_lcd_width_hundreds"), option("armgba_lcd_width_tens"), option("armgba_lcd_width_ones") };
+		const char* const height[3] = { option("armgba_lcd_height_hundreds"), option("armgba_lcd_height_tens"), option("armgba_lcd_height_ones") };
 		w = (width[0] ? (unsigned) atoi(width[0]) : 12) * 100 + (width[1] ? (unsigned) atoi(width[1]) : 80) + (width[2] ? (unsigned) atoi(width[2]) : 0);
 		h = (height[0] ? (unsigned) atoi(height[0]) : 7) * 100 + (height[1] ? (unsigned) atoi(height[1]) : 20) + (height[2] ? (unsigned) atoi(height[2]) : 0);
 	} else {
@@ -967,11 +967,11 @@ static void hookLayers(void) {
 }
 
 static void readOptions(void) {
-	replaySwitch = !optionIs("maggba_action_replay_switch", "off");
+	replaySwitch = !optionIs("armgba_action_replay_switch", "off");
 	applyGenieCodes();
 	// In netplay the button only comes from the controller, which every device sees alike; the menu's
 	// options are each device's own.
-	bool const hold = optionIs("maggba_action_replay_hold", "on");
+	bool const hold = optionIs("armgba_action_replay_hold", "on");
 	if (hold != replayHoldOption) {
 		replayHoldOption = hold;
 		if (!netplaySeen) {
@@ -980,9 +980,9 @@ static void readOptions(void) {
 	}
 	// In netplay what the stick clicks and combos do is the host's, which its states bring (see
 	// retro_unserialize); this device's options wait until a game is loaded again.
-	bool const toggles = !optionIs("maggba_action_replay_press_mode", "hold");
-	unsigned const button = optionIs("maggba_action_replay_button", "off")  ? REPLAY_BUTTON_OFF
-	                        : optionIs("maggba_action_replay_button", "l3") ? RETRO_DEVICE_ID_JOYPAD_L3
+	bool const toggles = !optionIs("armgba_action_replay_press_mode", "hold");
+	unsigned const button = optionIs("armgba_action_replay_button", "off")  ? REPLAY_BUTTON_OFF
+	                        : optionIs("armgba_action_replay_button", "l3") ? RETRO_DEVICE_ID_JOYPAD_L3
 	                                                                        : RETRO_DEVICE_ID_JOYPAD_R3;
 	if (!netplaySeen) {
 		replayToggles = toggles;
@@ -1004,7 +1004,7 @@ static void readOptions(void) {
 		{ "Game Boy Color", LIBRETRO_GB_CGB },
 		{ "Game Boy Advance", LIBRETRO_GB_AGB },
 	};
-	static const struct Choice bootChoices[] = { { "disabled", LIBRETRO_GB_BOOT_OFF }, { "open-source", LIBRETRO_GB_BOOT_MAGGBA } };
+	static const struct Choice bootChoices[] = { { "disabled", LIBRETRO_GB_BOOT_OFF }, { "open-source", LIBRETRO_GB_BOOT_ARMGBA } };
 	static const struct Choice audioFilterChoices[] = {
 		{ "accurate", LIBRETRO_GB_FILTER_ACCURATE }, { "offset", LIBRETRO_GB_FILTER_OFFSET }, { "disabled", LIBRETRO_GB_FILTER_OFF },
 	};
@@ -1025,7 +1025,7 @@ static void readOptions(void) {
 		{ "select start a b", RESTART_SELECT_START_A_B },
 		{ "off", RESTART_OFF },
 	};
-	bool const stickDpad = optionIs("maggba_left_stick_dpad", "enabled");
+	bool const stickDpad = optionIs("armgba_left_stick_dpad", "enabled");
 	if (stickDpad != leftStickDpad) {
 		leftStickDpad = stickDpad;
 		if (gba || gameBoy) {
@@ -1034,19 +1034,19 @@ static void readOptions(void) {
 	}
 	static const struct Choice tiltChoices[] = { { "right stick", TILT_RIGHT_STICK }, { "d-pad", TILT_DPAD }, { "device", TILT_DEVICE } };
 
-	skipBios = optionIs("maggba_skip_bios", "enabled");
-	const char* clock = option("maggba_cpu_clock");
+	skipBios = optionIs("armgba_skip_bios", "enabled");
+	const char* clock = option("armgba_cpu_clock");
 	int percent = clock ? atoi(clock) : 100;
 	// In netplay, the host's, which its states bring (see retro_unserialize)
 	if (!netplaySeen) {
 		cpuOverclock = percent >= 25 && percent <= 400 && percent % 25 == 0 ? percent / 25 - 4 : 0;
-		stockDuringBoot = !optionIs("maggba_cpu_clock_boot", "clock");
+		stockDuringBoot = !optionIs("armgba_cpu_clock_boot", "clock");
 	}
-	const char* address = option("maggba_gamecube_address");
+	const char* address = option("armgba_gamecube_address");
 	dolphinSetHost(gamecubeWanted() && !gameBoy ? (address ? address : "auto") : NULL);
 	static const struct Choice hdChoices[] = { { "2", 2 }, { "3", 3 }, { "4", 4 }, { "5", 5 }, { "6", 6 }, { "7", 7 }, { "8", 8 } };
-	hdChosen = optionChoice("maggba_hd_affine", hdChoices, COUNT(hdChoices), 1);
-	int threaded = optionChoice("maggba_threaded_video", threadedChoices, COUNT(threadedChoices), THREADED_OFF);
+	hdChosen = optionChoice("armgba_hd_affine", hdChoices, COUNT(hdChoices), 1);
+	int threaded = optionChoice("armgba_threaded_video", threadedChoices, COUNT(threadedChoices), THREADED_OFF);
 	if (threaded == THREADED_AUTO) {
 		static long cores;
 		if (!cores) {
@@ -1058,8 +1058,8 @@ static void readOptions(void) {
 	// are drawn on this thread.
 	threaded = gbaTogether || hdChosen > 1 ? THREADED_OFF : threaded;
 	// Linked consoles and HD Affine Backgrounds draw each line here as it comes.
-	bool const batched = !threaded && !gbaTogether && hdChosen < 2 && optionIs("maggba_batched_drawing", "enabled");
-	int const threads = optionIs("maggba_video_threads", "2") ? 2 : 1;
+	bool const batched = !threaded && !gbaTogether && hdChosen < 2 && optionIs("armgba_batched_drawing", "enabled");
+	int const threads = optionIs("armgba_video_threads", "2") ? 2 : 1;
 	if (gba && (threaded != threadedVideo || batched != batchedVideo || (threaded && threads != videoThreads))) {
 		renderThreadStop(gba);
 		unhookLayers();
@@ -1070,7 +1070,7 @@ static void readOptions(void) {
 	threadedVideo = threaded;
 	batchedVideo = batched;
 	// The same goes for a sound thread, which serves one console.
-	bool const audioThread = !gbaTogether && optionIs("maggba_threaded_audio", "enabled");
+	bool const audioThread = !gbaTogether && optionIs("armgba_threaded_audio", "enabled");
 	if (gba && audioThread != threadedAudio) {
 		if (audioThread) {
 			audioThreadStart(gba);
@@ -1080,16 +1080,16 @@ static void readOptions(void) {
 	}
 	threadedAudio = audioThread;
 	videoThreads = threads;
-	colorCorrection = optionIs("maggba_color_correction", "enabled") && buildCorrectedColors();
+	colorCorrection = optionIs("armgba_color_correction", "enabled") && buildCorrectedColors();
 	// LCD Effects off leaves each effect's setting as it is, and off.
-	bool const effects = optionIs("maggba_lcd_effects", "enabled");
+	bool const effects = optionIs("armgba_lcd_effects", "enabled");
 	static const struct Choice ghostingChoices[] = { { "25", 1 }, { "half", 2 }, { "75", 3 }, { "enabled", 4 } };
-	ghosting = effects ? optionChoice("maggba_lcd_ghosting", ghostingChoices, COUNT(ghostingChoices), 0) : 0;
+	ghosting = effects ? optionChoice("armgba_lcd_ghosting", ghostingChoices, COUNT(ghostingChoices), 0) : 0;
 	static const struct Choice gridChoices[] = {
 		{ "2", 4 }, { "2.5", 5 }, { "3", 6 }, { "3.5", 7 }, { "4", 8 }, { "4.5", 9 }, { "5", 10 }, { "5.5", 11 }, { "6", 12 }, { "6.5", 13 }, { "7", 14 }, { "7.5", 15 }, { "8", 16 },
 	};
-	int const grid = effects ? optionChoice("maggba_lcd_grid", gridChoices, COUNT(gridChoices), 2) : 2;
-	bool const fitting = effects && optionIs("maggba_lcd_grid", "fit");
+	int const grid = effects ? optionChoice("armgba_lcd_grid", gridChoices, COUNT(gridChoices), 2) : 2;
+	bool const fitting = effects && optionIs("armgba_lcd_grid", "fit");
 	unsigned fitWidth = fitChosenWidth, fitHeight = fitChosenHeight;
 	if (fitting) {
 		readScreenSize(&fitWidth, &fitHeight);
@@ -1105,40 +1105,40 @@ static void readOptions(void) {
 	static const struct Choice wayChoices[] = {
 		{ "up", 1 }, { "up right", 2 }, { "right", 3 }, { "down right", 4 }, { "down", 5 }, { "down left", 6 }, { "left", 7 }, { "up left", 8 },
 	};
-	gridWay = optionChoice("maggba_lcd_shadow", wayChoices, COUNT(wayChoices), 0);
-	gridGaps = optionIs("maggba_lcd_gaps", "enabled");
+	gridWay = optionChoice("armgba_lcd_shadow", wayChoices, COUNT(wayChoices), 0);
+	gridGaps = optionIs("armgba_lcd_gaps", "enabled");
 	// "0.5" to "2.5", read in halves so the locale's decimal point doesn't matter.
-	const char* const distance = option("maggba_lcd_shadow_distance");
+	const char* const distance = option("armgba_lcd_shadow_distance");
 	const char* const point = distance ? strchr(distance, '.') : NULL;
 	int const halves = distance ? atoi(distance) * 2 + (point && point[1] == '5') : 3;
 	libretroLcdShadowDistance = (halves >= 1 && halves <= 5 ? halves : 3) / 2.0f;
-	const char* const subpixels = option("maggba_lcd_subpixels");
+	const char* const subpixels = option("armgba_lcd_subpixels");
 	libretroLcdSubpixelMix = subpixels ? fminf(fmaxf(atoi(subpixels) / 100.0f, 0), 1) : 0;
 	static const struct Choice threadChoices[] = { { "1", 1 }, { "2", 2 }, { "3", 3 }, { "4", 4 } };
-	lcdThreads = optionChoice("maggba_lcd_threads", threadChoices, COUNT(threadChoices), 0);
+	lcdThreads = optionChoice("armgba_lcd_threads", threadChoices, COUNT(threadChoices), 0);
 	readFrameSkip();
 	static const struct Choice outputChoices[] = {
 		{ "speaker", LIBRETRO_ADVANCE_SPEAKER }, { "headphones", LIBRETRO_ADVANCE_HEADPHONES }, { "disabled", LIBRETRO_ADVANCE_OFF },
 	};
-	advanceOutput = optionChoice("maggba_gba_audio_output", outputChoices, COUNT(outputChoices), LIBRETRO_ADVANCE_SPEAKER);
+	advanceOutput = optionChoice("armgba_gba_audio_output", outputChoices, COUNT(outputChoices), LIBRETRO_ADVANCE_SPEAKER);
 	// The bit depth shapes the mixer's samples, which states hold: in netplay every player has the
 	// console's, so their states match
 	audioPwmDepth = advanceOutput != LIBRETRO_ADVANCE_OFF || netplaySeen;
 	advanceCharge = advanceOutput == LIBRETRO_ADVANCE_OFF ? 0 :
 	                (int32_t) lround(exp(-1.0 / (ADVANCE_OUTPUT_OHMS(advanceOutput) * ADVANCE_OUTPUT_FARADS * AUDIO_RATE)) * 0x10000);
 	libretroGbSetAdvanceOutput(advanceOutput);
-	const char* const filter = option("maggba_low_pass_filter");
+	const char* const filter = option("armgba_low_pass_filter");
 	lowPass = filter ? atoi(filter) * 0x10000 / 100 : 0;
-	gbModel = optionChoice("maggba_gb_model", modelChoices, COUNT(modelChoices), LIBRETRO_GB_AUTO);
-	libretroGbSetBootRom(optionChoice("maggba_gb_boot_rom", bootChoices, COUNT(bootChoices), LIBRETRO_GB_BOOT_NINTENDO));
-	libretroGbSetAudioFilter(optionChoice("maggba_gb_audio_filter", audioFilterChoices, COUNT(audioFilterChoices), LIBRETRO_GB_FILTER_ACCURATE));
-	int const shades = optionChoice("maggba_gb_screen", shadeChoices, COUNT(shadeChoices), 0);
+	gbModel = optionChoice("armgba_gb_model", modelChoices, COUNT(modelChoices), LIBRETRO_GB_AUTO);
+	libretroGbSetBootRom(optionChoice("armgba_gb_boot_rom", bootChoices, COUNT(bootChoices), LIBRETRO_GB_BOOT_NINTENDO));
+	libretroGbSetAudioFilter(optionChoice("armgba_gb_audio_filter", audioFilterChoices, COUNT(audioFilterChoices), LIBRETRO_GB_FILTER_ACCURATE));
+	int const shades = optionChoice("armgba_gb_screen", shadeChoices, COUNT(shadeChoices), 0);
 	gbShades = shades;
-	const char* const contrast = option("maggba_gb_contrast");
+	const char* const contrast = option("armgba_gb_contrast");
 	gbContrast = contrast ? atoi(contrast) : 0;
-	gbColorCorrection = optionIs("maggba_gb_color_correction", "enabled");
-	gbColorPanel = optionIs("maggba_gb_advance_panel", "color");
-	interleaved = effects && optionIs("maggba_lcd_interleave", "enabled");
+	gbColorCorrection = optionIs("armgba_gb_color_correction", "enabled");
+	gbColorPanel = optionIs("armgba_gb_advance_panel", "color");
+	interleaved = effects && optionIs("armgba_lcd_interleave", "enabled");
 	for (int i = gameBoy ? playersHere - 1 : 0; i >= 0; --i) {
 		libretroGbSelect(i);
 		libretroGbSetContrast(gbContrast);
@@ -1149,20 +1149,20 @@ static void readOptions(void) {
 		}
 	}
 	// Layer Selection and Channel Selection: only what's drawn and heard changes
-	bool const layers = optionIs("maggba_layer_selection", "enabled");
-	bool const channels = optionIs("maggba_channel_selection", "enabled");
-	static const char* const gbaLayers[] = { "maggba_layer_bg0", "maggba_layer_bg1", "maggba_layer_bg2", "maggba_layer_bg3",
-	                                         "maggba_layer_sprites" };
+	bool const layers = optionIs("armgba_layer_selection", "enabled");
+	bool const channels = optionIs("armgba_channel_selection", "enabled");
+	static const char* const gbaLayers[] = { "armgba_layer_bg0", "armgba_layer_bg1", "armgba_layer_bg2", "armgba_layer_bg3",
+	                                         "armgba_layer_sprites" };
 	uint8_t hidden = 0;
 	for (int i = 0; layers && i < (int) COUNT(gbaLayers); ++i) {
 		hidden |= optionIs(gbaLayers[i], "hidden") << i;
 	}
 	unsigned const gbShown = !layers ? 7u :
-		(optionIs("maggba_layer_gb_background", "hidden") ? 0u : 1u) | (optionIs("maggba_layer_sprites", "hidden") ? 0u : 2u) |
-		(optionIs("maggba_layer_gb_window", "hidden") ? 0u : 4u);
+		(optionIs("armgba_layer_gb_background", "hidden") ? 0u : 1u) | (optionIs("armgba_layer_sprites", "hidden") ? 0u : 2u) |
+		(optionIs("armgba_layer_gb_window", "hidden") ? 0u : 4u);
 	libretroGbSetLayersShown(gbShown);
-	static const char* const tones[] = { "maggba_channel_pulse1", "maggba_channel_pulse2", "maggba_channel_wave", "maggba_channel_noise",
-	                                     "maggba_channel_direct_a", "maggba_channel_direct_b" };
+	static const char* const tones[] = { "armgba_channel_pulse1", "armgba_channel_pulse2", "armgba_channel_wave", "armgba_channel_noise",
+	                                     "armgba_channel_direct_a", "armgba_channel_direct_b" };
 	unsigned muted = 0;
 	for (int i = 0; channels && i < (int) COUNT(tones); ++i) {
 		muted |= (unsigned) optionIs(tones[i], "disabled") << i;
@@ -1174,8 +1174,8 @@ static void readOptions(void) {
 		layersWanted = hidden;
 		hookLayers();
 	}
-	libretroGbSetPrinter(optionIs("maggba_link_mode", "off") && optionIs("maggba_gb_printer", "on"), printoutPage);
-	int const chosenScreens = optionChoice("maggba_link_screens", screensChoices, COUNT(screensChoices), SCREENS_SIDE);
+	libretroGbSetPrinter(optionIs("armgba_link_mode", "off") && optionIs("armgba_gb_printer", "on"), printoutPage);
+	int const chosenScreens = optionChoice("armgba_link_screens", screensChoices, COUNT(screensChoices), SCREENS_SIDE);
 	// R2 (and L2 in netplay) changes the screens too; the option wins only when it changes.
 	if (chosenScreens != screensOption) {
 		screensOption = screens = chosenScreens;
@@ -1191,35 +1191,35 @@ static void readOptions(void) {
 		{ "start r3", SWITCH_START_R3 },
 		{ "off", SWITCH_OFF },
 	};
-	switchController = optionChoice("maggba_switch_controller", switchChoices, COUNT(switchChoices), SWITCH_START_L2_R2);
+	switchController = optionChoice("armgba_switch_controller", switchChoices, COUNT(switchChoices), SWITCH_START_L2_R2);
 	static const struct Choice sharedChoices[] = {
 		{ "everyone", SHARED_EVERYONE },
 		{ "pass around", SHARED_PASS },
 	};
 	// Only with Link Mode off: the link modes give each player a console.
-	const char* const link = option("maggba_link_mode");
+	const char* const link = option("armgba_link_mode");
 	oneConsole = !link || !strcmp(link, "off");
-	sharedControls = oneConsole ? optionChoice("maggba_shared_controls", sharedChoices, COUNT(sharedChoices), SHARED_OFF) : SHARED_OFF;
-	const char* const follows = option("maggba_r2_follows");
+	sharedControls = oneConsole ? optionChoice("armgba_shared_controls", sharedChoices, COUNT(sharedChoices), SHARED_OFF) : SHARED_OFF;
+	const char* const follows = option("armgba_r2_follows");
 	r2Follows = follows && *follows >= '1' && *follows <= '4' ? *follows - '1' : -1;
-	playerNumbers = optionIs("maggba_player_numbers", "enabled");
-	bool const fastForward = !optionIs("maggba_link_l2", "previous screens");
+	playerNumbers = optionIs("armgba_player_numbers", "enabled");
+	bool const fastForward = !optionIs("armgba_link_l2", "previous screens");
 	if (fastForward != l2FastForward) {
 		l2FastForward = fastForward;
 		if (togetherRunning()) {
 			showButtons();
 		}
 	}
-	bool const cropped = !optionIs("maggba_gb_advance_border", "shown");
+	bool const cropped = !optionIs("armgba_gb_advance_border", "shown");
 	if (cropped != gbCropped) {
 		gbCropped = cropped;
 		if (gameBoy && gbOnAdvance) {
 			announceGeometry();
 		}
 	}
-	bool const turbo = optionIs("maggba_l2_r2", "turbo");
-	bool const toggle = optionIs("maggba_l2_r2", "toggle");
-	bool const off = optionIs("maggba_l2_r2", "off");
+	bool const turbo = optionIs("armgba_l2_r2", "turbo");
+	bool const toggle = optionIs("armgba_l2_r2", "toggle");
+	bool const off = optionIs("armgba_l2_r2", "off");
 	if (toggle != triggersToggle || off != triggersOff) {
 		triggersToggle = toggle;
 		triggersOff = off;
@@ -1232,8 +1232,8 @@ static void readOptions(void) {
 		}
 	}
 	static const struct Choice l3Choices[] = { { "fast forward", L3_FAST_FORWARD }, { "soft reset", L3_SOFT_RESET }, { "off", L3_OFF } };
-	int const l3 = optionChoice("maggba_l3_button", l3Choices, COUNT(l3Choices), L3_FAST_FORWARD);
-	int const restart = optionChoice("maggba_restart_buttons", restartChoices, COUNT(restartChoices), RESTART_L_R_START);
+	int const l3 = optionChoice("armgba_l3_button", l3Choices, COUNT(l3Choices), L3_FAST_FORWARD);
+	int const restart = optionChoice("armgba_restart_buttons", restartChoices, COUNT(restartChoices), RESTART_L_R_START);
 	// In netplay, the host's (see retro_unserialize)
 	if (!netplaySeen && (turbo != turboOnTriggers || l3 != l3Button || restart != restartButtons)) {
 		turboOnTriggers = turbo;
@@ -1244,21 +1244,21 @@ static void readOptions(void) {
 		}
 	}
 	if (!netplaySeen) {
-		const char* const period = option("maggba_turbo_period");
+		const char* const period = option("armgba_turbo_period");
 		turboPeriod = clampInt(period ? atoi(period) : TURBO_FEWEST, TURBO_FEWEST, TURBO_MOST);
 		turboPulse = clampInt(turboPeriod / 2, 2, 15);
 	}
-	linkSetGbExact(optionIs("maggba_gb_link_timing", "exact"));
+	linkSetGbExact(optionIs("armgba_gb_link_timing", "exact"));
 	static const struct Choice rotationChoices[] = { { "90", 1 }, { "180", 2 }, { "270", 3 } };
-	motionRotation = optionChoice("maggba_motion_rotation", rotationChoices, COUNT(rotationChoices), 0);
-	int const tilt = optionChoice("maggba_gb_tilt", tiltChoices, COUNT(tiltChoices), TILT_LEFT_STICK);
+	motionRotation = optionChoice("armgba_motion_rotation", rotationChoices, COUNT(rotationChoices), 0);
+	int const tilt = optionChoice("armgba_gb_tilt", tiltChoices, COUNT(tiltChoices), TILT_LEFT_STICK);
 	if (tilt != tiltControl) {
 		tiltControl = tilt;
 		if (gba || gameBoy) {
 			showButtons();
 		}
 	}
-	const char* const value = option("maggba_solar_sensor");
+	const char* const value = option("armgba_solar_sensor");
 	if (value) {
 		solarLevel = atoi(value);
 	}
@@ -1295,12 +1295,12 @@ static void secondMemoryFile(char* out, size_t outSize) {
 	const char* saveDirectory = NULL;
 	environment(RETRO_ENVIRONMENT_GET_SAVE_DIRECTORY, &saveDirectory);
 	if (saveDirectory && *saveDirectory) {
-		snprintf(out, outSize, "%s/magGBA player 2 games.txt", saveDirectory);
+		snprintf(out, outSize, "%s/armGBA player 2 games.txt", saveDirectory);
 		return;
 	}
 	snprintf(out, outSize, "%s", firstPath);
 	char* slash = strrchr(out, '/');
-	snprintf(slash ? slash + 1 : out, outSize - (slash ? (size_t) (slash + 1 - out) : 0), "magGBA player 2 games.txt");
+	snprintf(slash ? slash + 1 : out, outSize - (slash ? (size_t) (slash + 1 - out) : 0), "armGBA player 2 games.txt");
 }
 
 static bool offered(const char* value) {
@@ -1315,7 +1315,7 @@ static bool offered(const char* value) {
 // Whether the other consoles are to start with no cartridge, waiting for player 1's game to send
 // itself over the cable.
 static bool bareWanted(void) {
-	const char* value = option("maggba_player2_game");
+	const char* value = option("armgba_player2_game");
 	return !pairFile && !gameBoy && value && !strcmp(value, "none");
 }
 
@@ -1324,13 +1324,13 @@ static void recallSecondChoice(void) {
 	char choice[PATH_SIZE];
 	secondMemoryFile(memory, sizeof(memory));
 	if (choiceRecall(memory, firstPath, choice, sizeof(choice)) && offered(choice)) {
-		struct retro_variable variable = { "maggba_player2_game", choice };
+		struct retro_variable variable = { "armgba_player2_game", choice };
 		environment(RETRO_ENVIRONMENT_SET_VARIABLE, &variable);
 	}
 }
 
 static void rememberSecondChoice(void) {
-	const char* value = option("maggba_player2_game");
+	const char* value = option("armgba_player2_game");
 	if (*firstPath && offered(value)) {
 		char memory[PATH_SIZE];
 		secondMemoryFile(memory, sizeof(memory));
@@ -1340,7 +1340,7 @@ static void rememberSecondChoice(void) {
 
 // The game chosen for player 2, or NULL for the same game.
 static const char* chosenSecond(void) {
-	const char* value = pairFile ? NULL : option("maggba_player2_game");
+	const char* value = pairFile ? NULL : option("armgba_player2_game");
 	for (size_t i = 0; value && i < secondCount; ++i) {
 		if (!strcmp(value, secondGames[i].path)) {
 			return secondGames[i].path;
@@ -1354,15 +1354,15 @@ const char* gameOf(int player) {
 	return *chosen ? chosen : firstPath;
 }
 
-// The CRC of the BIOS read from the system folder, 0 when magGBA's runs.
+// The CRC of the BIOS read from the system folder, 0 when armGBA's runs.
 static uint32_t biosCrc;
 
-// Nintendo's gba_bios.bin from the system directory, or else magGBA's own BIOS, as BIOS picks.
+// Nintendo's gba_bios.bin from the system directory, or else armGBA's own BIOS, as BIOS picks.
 static bool loadBios(struct GBA* machine) {
 	const char* directory = NULL;
 	uint8_t bios[SIZE_BIOS];
 	bool read = false;
-	if (!optionIs("maggba_bios", "open-source") && environment(RETRO_ENVIRONMENT_GET_SYSTEM_DIRECTORY, &directory) && directory) {
+	if (!optionIs("armgba_bios", "open-source") && environment(RETRO_ENVIRONMENT_GET_SYSTEM_DIRECTORY, &directory) && directory) {
 		char path[PATH_SIZE];
 		snprintf(path, sizeof(path), "%s/gba_bios.bin", directory);
 		FILE* f = fopen(path, "rb");
@@ -1373,8 +1373,8 @@ static bool loadBios(struct GBA* machine) {
 	}
 	biosCrc = read ? (uint32_t) crc32(0, bios, sizeof(bios)) : 0;
 	if (!read) {
-		logMessage(RETRO_LOG_INFO, "magGBA: using magGBA's BIOS");
-		return gbaLoadBios(machine, maggbaBios, SIZE_BIOS);
+		logMessage(RETRO_LOG_INFO, "armGBA: using armGBA's BIOS");
+		return gbaLoadBios(machine, armgbaBios, SIZE_BIOS);
 	}
 	return gbaLoadBios(machine, bios, sizeof(bios));
 }
@@ -1401,7 +1401,7 @@ static void resetAdvance(struct GBA* machine) {
 // The CPU Clock, and CPU Emulation with it.
 static void applyCpuClock(bool loaded) {
 	libretroGbSetCpuClock(4 + clockNow(), loaded);
-	bool const interpreter = optionIs("maggba_cpu_core", "interpreter");
+	bool const interpreter = optionIs("armgba_cpu_core", "interpreter");
 	for (int i = 0; !gameBoy && i < playersHere; ++i) {
 		gbaSetOverclock(gbas[i], clockNow());
 		gbaSetInterpreter(gbas[i], interpreter);
@@ -1433,7 +1433,7 @@ static void* readPatched(const char* path, size_t* size);
 // With Low Memory, the frontend leaves the game to the core, which maps it from its file unless it
 // has a patch to apply.
 static bool loadCartridge(struct GBA* machine, const struct retro_game_info* game) {
-	bool const fastSaves = optionIs("maggba_fast_flash_saves", "enabled");
+	bool const fastSaves = optionIs("armgba_fast_flash_saves", "enabled");
 	if (game->data) {
 		bool const loaded = gbaLoadRom(machine, game->data, game->size);
 		if (loaded && fastSaves) {
@@ -1526,7 +1526,7 @@ static void stopOtherGameBoys(void) {
 // Plugs the GBA Link Port option's choice into each console: the Wireless Adapter, or the cable
 // between the consoles here.
 static void attachPorts(void) {
-	const char* value = option("maggba_link_port");
+	const char* value = option("armgba_link_port");
 	bool wireless = value && !strcmp(value, "wireless") && (togetherWanted() || separateWanted());
 	linkSetWireless(wireless && !gbaTogether);
 	for (int i = 0; i < MAX_PLAYERS; ++i) {
@@ -1600,7 +1600,7 @@ static void patchRead(const char* path, void** data, size_t* size) {
 	char name[256];
 	if (*data && patchGame(path, data, size, name, sizeof(name)) < 0) {
 		char message[320];
-		snprintf(message, sizeof(message), "magGBA: %.250s doesn't fit this game, which runs unpatched", name);
+		snprintf(message, sizeof(message), "armGBA: %.250s doesn't fit this game, which runs unpatched", name);
 		showMessage(message);
 	}
 }
@@ -1629,7 +1629,7 @@ static void* patchProvided(const struct retro_game_info* game, size_t* size) {
 	if (!data) {
 		data = malloc(game->size);
 		if (!data) {
-			showMessage("magGBA: not enough memory to apply patches; game runs unpatched");
+			showMessage("armGBA: not enough memory to apply patches; game runs unpatched");
 			return NULL;
 		}
 		memcpy(data, game->data, game->size);
@@ -1659,7 +1659,7 @@ static bool readOtherGames(const struct retro_game_info* second, const void* sam
 		}
 		if (!data[i]) {
 			char message[300];
-			snprintf(message, sizeof(message), "magGBA can't read player %d's game", i + 1);
+			snprintf(message, sizeof(message), "armGBA can't read player %d's game", i + 1);
 			showMessage(message);
 			return false;
 		}
@@ -1869,12 +1869,12 @@ static void RETRO_CALLCONV keyboardEvent(bool down, unsigned keycode, uint32_t c
 // The Mega Duck laptop's options, for the game about to load: Auto puts the laptop on for its system
 // ROM and cartridges (.md0)
 static bool readMegaDuckOptions(int kind, bool forceOn) {
-	const char* const laptop = option("maggba_megaduck_laptop");
+	const char* const laptop = option("armgba_megaduck_laptop");
 	bool const on = forceOn || (laptop && !strcmp(laptop, "enabled") ? true : laptop && !strcmp(laptop, "disabled") ? false : kind == 2);
 	static const struct Choice printerChoices[] = { { "none", 0 }, { "one pass", 1 }, { "two pass", 2 } };
 	static const struct Choice speechChoices[] = { { "spanish", 0 }, { "german", 1 } };
-	libretroGbSetMegaDuckLaptop(on, optionChoice("maggba_megaduck_printer", printerChoices, COUNT(printerChoices), 2),
-	                            optionChoice("maggba_megaduck_speech", speechChoices, COUNT(speechChoices), 0));
+	libretroGbSetMegaDuckLaptop(on, optionChoice("armgba_megaduck_printer", printerChoices, COUNT(printerChoices), 2),
+	                            optionChoice("armgba_megaduck_speech", speechChoices, COUNT(speechChoices), 0));
 	if (on) {
 		struct retro_keyboard_callback keyboard = { keyboardEvent };
 		environment(RETRO_ENVIRONMENT_SET_KEYBOARD_CALLBACK, &keyboard);
@@ -1888,16 +1888,16 @@ static void slotMemoryFile(char* out, size_t outSize) {
 	const char* saveDirectory = NULL;
 	environment(RETRO_ENVIRONMENT_GET_SAVE_DIRECTORY, &saveDirectory);
 	if (saveDirectory && *saveDirectory) {
-		snprintf(out, outSize, "%s/magGBA laptop cartridges.txt", saveDirectory);
+		snprintf(out, outSize, "%s/armGBA laptop cartridges.txt", saveDirectory);
 		return;
 	}
 	snprintf(out, outSize, "%s", slotFirst);
 	char* slash = strrchr(out, '/');
-	snprintf(slash ? slash + 1 : out, outSize - (slash ? (size_t) (slash + 1 - out) : 0), "magGBA laptop cartridges.txt");
+	snprintf(slash ? slash + 1 : out, outSize - (slash ? (size_t) (slash + 1 - out) : 0), "armGBA laptop cartridges.txt");
 }
 
 static const char* chosenSlot(void) {
-	const char* value = option("maggba_megaduck_slot");
+	const char* value = option("armgba_megaduck_slot");
 	for (size_t i = 0; value && i < slotCount; ++i) {
 		if (!strcmp(value, slotGames[i].path)) {
 			return slotGames[i].path;
@@ -1927,7 +1927,7 @@ static void offerSlotGames(const char* path) {
 	if (choiceRecall(memory, slotFirst, choice, sizeof(choice))) {
 		for (size_t i = 0; i < slotCount; ++i) {
 			if (!strcmp(choice, slotGames[i].path)) {
-				struct retro_variable variable = { "maggba_megaduck_slot", choice };
+				struct retro_variable variable = { "armgba_megaduck_slot", choice };
 				environment(RETRO_ENVIRONMENT_SET_VARIABLE, &variable);
 			}
 		}
@@ -1935,7 +1935,7 @@ static void offerSlotGames(const char* path) {
 }
 
 static void rememberSlotChoice(void) {
-	const char* value = option("maggba_megaduck_slot");
+	const char* value = option("armgba_megaduck_slot");
 	if (*slotFirst && value && (!strcmp(value, "none") || chosenSlot())) {
 		char memory[PATH_SIZE];
 		slotMemoryFile(memory, sizeof(memory));
@@ -1961,12 +1961,12 @@ static void replayMemoryFile(char* out, size_t outSize) {
 	const char* saveDirectory = NULL;
 	environment(RETRO_ENVIRONMENT_GET_SAVE_DIRECTORY, &saveDirectory);
 	if (saveDirectory && *saveDirectory) {
-		snprintf(out, outSize, "%s/magGBA action replay games.txt", saveDirectory);
+		snprintf(out, outSize, "%s/armGBA action replay games.txt", saveDirectory);
 		return;
 	}
 	snprintf(out, outSize, "%s", replayFirst);
 	char* slash = strrchr(out, '/');
-	snprintf(slash ? slash + 1 : out, outSize - (slash ? (size_t) (slash + 1 - out) : 0), "magGBA action replay games.txt");
+	snprintf(slash ? slash + 1 : out, outSize - (slash ? (size_t) (slash + 1 - out) : 0), "armGBA action replay games.txt");
 }
 
 // The Game on Top choice last put in, or tried and unreadable: another goes in as the game runs again
@@ -1977,7 +1977,7 @@ static bool replayRecent;
 static char replayRecentLabel[300];
 
 static const char* chosenReplayGame(void) {
-	const char* value = option("maggba_action_replay_game");
+	const char* value = option("armgba_action_replay_game");
 	if (value && !strcmp(value, "recent")) {
 		return replayRecent && replayCount ? replayGames[0].path : NULL;
 	}
@@ -2012,7 +2012,7 @@ static bool replayTopKept;
 static const char genieMark[] = "Game Genie Code ";
 enum { GENIE_SLOTS = 3, GENIE_CODE = sizeof(((struct ChtCheat*) 0)->code) };
 static char genieKept[GENIE_SLOTS][GENIE_CODE];
-// Whether the cheat cartridge's save file is one magGBA can't tell, which isn't written for the game
+// Whether the cheat cartridge's save file is one armGBA can't tell, which isn't written for the game
 // on top alone.
 static bool replaySaveForeign;
 
@@ -2105,7 +2105,7 @@ static void offerReplayGames(const char* path) {
 	bool const before = !replayTopKept && choiceRecall(memory, replayFirst, choice, sizeof(choice));
 	for (size_t i = 0; (replayTopKept || before) && i < replayCount; ++i) {
 		if (replayTopKept ? !strcmp(replayTop, fileName(replayGames[i].path)) : !strcmp(choice, replayGames[i].path)) {
-			struct retro_variable variable = { "maggba_action_replay_game", replayGames[i].path };
+			struct retro_variable variable = { "armgba_action_replay_game", replayGames[i].path };
 			environment(RETRO_ENVIRONMENT_SET_VARIABLE, &variable);
 		}
 	}
@@ -2122,7 +2122,7 @@ size_t genieCheatCount(void) {
 // The cheat a Game Genie Code option has chosen, or NULL.
 static const char* genieChosen(int slot) {
 	char key[32];
-	snprintf(key, sizeof(key), "maggba_game_genie_code_%d", slot + 1);
+	snprintf(key, sizeof(key), "armgba_game_genie_code_%d", slot + 1);
 	const char* const value = option(key);
 	for (size_t i = 0; value && i < genieCount; ++i) {
 		if (!strcmp(value, genieCheats[i].code)) {
@@ -2231,7 +2231,7 @@ static void offerGenieCheats(void) {
 		for (size_t k = 0; *genieKept[i] && k < genieCount; ++k) {
 			if (!strcmp(genieKept[i], genieCheats[k].code)) {
 				char key[32];
-				snprintf(key, sizeof(key), "maggba_game_genie_code_%d", i + 1);
+				snprintf(key, sizeof(key), "armgba_game_genie_code_%d", i + 1);
 				struct retro_variable variable = { key, genieCheats[k].code };
 				environment(RETRO_ENVIRONMENT_SET_VARIABLE, &variable);
 			}
@@ -2940,8 +2940,8 @@ static void importCheats(void) {
 		}
 		importWaiting = false;
 		if (fetched != CHEAT_FETCH_READY) {
-			showMessage(cheatFetch ? "magGBA couldn't download RetroArch's cheat database"
-			                        : "magGBA can't find RetroArch's cheat database: get it with Online Updater > Update Cheats");
+			showMessage(cheatFetch ? "armGBA couldn't download RetroArch's cheat database"
+			                        : "armGBA can't find RetroArch's cheat database: get it with Online Updater > Update Cheats");
 			return;
 		}
 	}
@@ -2986,7 +2986,7 @@ static void importCheats(void) {
 		return;
 	}
 	if (added < 0) {
-		snprintf(message, sizeof(message), "magGBA can't read the %s's cheat list", cartridge);
+		snprintf(message, sizeof(message), "armGBA can't read the %s's cheat list", cartridge);
 		showMessage(message);
 		return;
 	}
@@ -3048,7 +3048,7 @@ static void restoreCheats(void) {
 	uint8_t* const flash = gameBoy ? libretroGbActionReplayFlash(&size) : actionReplayFlash(&size);
 	char message[200];
 	if (!flash || size != replayFactorySize) {
-		snprintf(message, sizeof(message), "magGBA can't restore the %s's cheats", cartridgeName());
+		snprintf(message, sizeof(message), "armGBA can't restore the %s's cheats", cartridgeName());
 		showMessage(message);
 		return;
 	}
@@ -3093,7 +3093,7 @@ static void clearCheats(bool keep) {
 	}
 	char message[200];
 	if (result < 0) {
-		snprintf(message, sizeof(message), "magGBA can't read the %s's cheat list", cartridgeName());
+		snprintf(message, sizeof(message), "armGBA can't read the %s's cheat list", cartridgeName());
 		showMessage(message);
 		return;
 	}
@@ -3106,11 +3106,11 @@ static void clearCheats(bool keep) {
 
 static void readCheatRestore(bool act) {
 	// Copied, as setting it back to Off can free the frontend's copy
-	const char* const set = option("maggba_cheat_restore");
+	const char* const set = option("armgba_cheat_restore");
 	char value[16];
 	snprintf(value, sizeof(value), "%s", set ? set : "off");
 	if (strcmp(value, "off")) {
-		struct retro_variable off = { "maggba_cheat_restore", "off" };
+		struct retro_variable off = { "armgba_cheat_restore", "off" };
 		environment(RETRO_ENVIRONMENT_SET_VARIABLE, &off);
 		if (act && cheatRestoreOn() && !netplaySeen) {
 			if (!strcmp(value, "dump")) {
@@ -3123,8 +3123,8 @@ static void readCheatRestore(bool act) {
 }
 
 static void readCheatImport(bool act) {
-	if (optionIs("maggba_cheat_import", "import")) {
-		struct retro_variable off = { "maggba_cheat_import", "off" };
+	if (optionIs("armgba_cheat_import", "import")) {
+		struct retro_variable off = { "armgba_cheat_import", "off" };
 		environment(RETRO_ENVIRONMENT_SET_VARIABLE, &off);
 		if (act && cheatImportOn() && !netplaySeen) {
 			importCheats();
@@ -3138,7 +3138,7 @@ static void writeReplayFlash(void);
 // when they changed.
 static void rememberReplayChoice(void) {
 	bool changed = false;
-	const char* value = option("maggba_action_replay_game");
+	const char* value = option("armgba_action_replay_game");
 	const char* const chosen = chosenReplayGame();
 	if (*replayFirst && value && (!strcmp(value, "none") || chosen)) {
 		const char* const name = chosen ? fileName(chosen) : "";
@@ -3265,7 +3265,7 @@ static bool attachActionReplay(const struct retro_game_info* game) {
 	void* data = gameRead(chosen, &size);
 	if (!data) {
 		char message[300];
-		snprintf(message, sizeof(message), "magGBA can't read %.250s", chosen);
+		snprintf(message, sizeof(message), "armGBA can't read %.250s", chosen);
 		showMessage(message);
 		return actionReplayAttach(gba, NULL, 0);
 	}
@@ -3309,7 +3309,7 @@ static bool swapGameOnTop(void) {
 	void* const data = chosen ? gameRead(chosen, &size) : NULL;
 	if (chosen && !data) {
 		char message[300];
-		snprintf(message, sizeof(message), "magGBA can't read %.250s", chosen);
+		snprintf(message, sizeof(message), "armGBA can't read %.250s", chosen);
 		showMessage(message);
 	}
 	bool in;
@@ -3440,7 +3440,7 @@ static bool prepareGameBoyReplay(const struct retro_game_info* game, struct retr
 			*top = (struct retro_game_info) { chosen, data, size, NULL };
 		} else {
 			char message[300];
-			snprintf(message, sizeof(message), "magGBA can't read %.250s", chosen);
+			snprintf(message, sizeof(message), "armGBA can't read %.250s", chosen);
 			showMessage(message);
 		}
 	}
@@ -3455,7 +3455,7 @@ static bool prepareGameBoyReplay(const struct retro_game_info* game, struct retr
 static bool loadGameBoy(const struct retro_game_info* game, const struct retro_game_info* second) {
 	enum retro_pixel_format format = RETRO_PIXEL_FORMAT_XRGB8888;
 	if (!environment(RETRO_ENVIRONMENT_SET_PIXEL_FORMAT, &format)) {
-		logMessage(RETRO_LOG_ERROR, "magGBA: the frontend has no XRGB8888");
+		logMessage(RETRO_LOG_ERROR, "armGBA: the frontend has no XRGB8888");
 		return false;
 	}
 	const char* directory = NULL;
@@ -3538,7 +3538,7 @@ static bool cartridgeOut;
 static bool cartridgeSaveUnread;
 
 static bool applyCartridge(void) {
-	const char* value = option("maggba_link_cartridge");
+	const char* value = option("armgba_link_cartridge");
 	bool const linked = separateWanted() || gamecubeWanted();
 	bool const out = noGame || (!gameBoy && linked && !actionReplayLoaded && value && !strcmp(value, "removed"));
 	if (out == cartridgeOut || !gba) {
@@ -3555,7 +3555,7 @@ static bool applyCartridge(void) {
 		void* data = readPatched(firstPath, &size);
 		if (!data || !gbaLoadRom(gba, data, size)) {
 			free(data);
-			showMessage("magGBA can't read the game to put it back in");
+			showMessage("armGBA can't read the game to put it back in");
 			return false;
 		}
 		free(data);
@@ -3579,7 +3579,7 @@ static void readCartridgeSave(void) {
 static bool loadAdvance(const struct retro_game_info* game, const struct retro_game_info* second) {
 	enum retro_pixel_format format = RETRO_PIXEL_FORMAT_RGB565;
 	if (!environment(RETRO_ENVIRONMENT_SET_PIXEL_FORMAT, &format)) {
-		logMessage(RETRO_LOG_ERROR, "magGBA: the frontend has no RGB565");
+		logMessage(RETRO_LOG_ERROR, "armGBA: the frontend has no RGB565");
 		return false;
 	}
 	offerSecondGames(game->path, false);
@@ -3640,7 +3640,7 @@ static bool loadPairFile(const struct retro_game_info* file) {
 	char games[MAX_PLAYERS][PATH_SIZE];
 	pairCount = pairFileGames(file->path, file->data, file->size, games);
 	if (!pairCount) {
-		showMessage("magGBA: a pair file needs two to four lines, one game each");
+		showMessage("armGBA: a pair file needs two to four lines, one game each");
 		return false;
 	}
 	struct retro_game_info first = { games[0], NULL, 0, NULL };
@@ -3648,7 +3648,7 @@ static bool loadPairFile(const struct retro_game_info* file) {
 	first.data = data;
 	if (!data) {
 		char message[300];
-		snprintf(message, sizeof(message), "magGBA can't read %.250s", games[0]);
+		snprintf(message, sizeof(message), "armGBA can't read %.250s", games[0]);
 		showMessage(message);
 		return false;
 	}
@@ -3800,7 +3800,7 @@ static bool loadGameSpecial(unsigned type, const struct retro_game_info* info, s
 		bool const gameBoyReplay = isGameBoyActionReplay(info[0].data, info[0].size) || isGameGenie(info[0].data, info[0].size)
 		                           || isXploder(info[0].data, info[0].size);
 		if (!gameBoyReplay && !actionReplayDetect(info[0].data, info[0].size)) {
-			showMessage("magGBA: the Cheat Cartridge subsystem's first file isn't a cheat cartridge");
+			showMessage("armGBA: the Cheat Cartridge subsystem's first file isn't a cheat cartridge");
 			return false;
 		}
 		gameBoy = false;
@@ -4060,14 +4060,14 @@ static bool replayStick(unsigned button) {
 // Game Boy Advance ones have no menu: their button codes want the button held.)
 static void readReplayPress(bool act) {
 	// Hold Action Replay Button starts each game Off: a game left with it held could start stopped.
-	if (!act && optionIs("maggba_action_replay_hold", "on")) {
-		struct retro_variable off = { "maggba_action_replay_hold", "off" };
+	if (!act && optionIs("armgba_action_replay_hold", "on")) {
+		struct retro_variable off = { "armgba_action_replay_hold", "off" };
 		environment(RETRO_ENVIRONMENT_SET_VARIABLE, &off);
 		replayHoldOption = false;
 		controls.replayHold = 0;
 	}
-	if (optionIs("maggba_action_replay_press", "press")) {
-		struct retro_variable off = { "maggba_action_replay_press", "off" };
+	if (optionIs("armgba_action_replay_press", "press")) {
+		struct retro_variable off = { "armgba_action_replay_press", "off" };
 		environment(RETRO_ENVIRONMENT_SET_VARIABLE, &off);
 		if (act && actionReplayLoaded && gameBoy && !netplaySeen) {
 			controls.replayPressing = REPLAY_PRESS_FRAMES;
@@ -4097,7 +4097,7 @@ static bool replayButtonHeld(void) {
 	// seen in a frame run ahead, whose state the frame shown starts from.
 	if (toggling && !rerunning() && controls.replayHold != replayHoldOption) {
 		replayHoldOption = controls.replayHold;
-		struct retro_variable hold = { "maggba_action_replay_hold", controls.replayHold ? "on" : "off" };
+		struct retro_variable hold = { "armgba_action_replay_hold", controls.replayHold ? "on" : "off" };
 		environment(RETRO_ENVIRONMENT_SET_VARIABLE, &hold);
 		char message[48];
 		snprintf(message, sizeof(message), "%s button %s", cartridgeName(), controls.replayHold ? "held" : "released");
@@ -4137,7 +4137,7 @@ static void readContrast(void) {
 	}
 	char value[4];
 	snprintf(value, sizeof(value), "%d", gbContrast);
-	struct retro_variable variable = { "maggba_gb_contrast", value };
+	struct retro_variable variable = { "armgba_gb_contrast", value };
 	environment(RETRO_ENVIRONMENT_SET_VARIABLE, &variable);
 	char message[32];
 	snprintf(message, sizeof(message), "Contrast %d%%", (gbContrast + 5) * 10);
@@ -4334,8 +4334,8 @@ static bool fastForwardSkip;
 
 static void readFrameSkip(void) {
 	static const struct Choice choices[] = { { "auto", -1 }, { "1", 1 }, { "2", 2 }, { "3", 3 } };
-	frameSkip = optionChoice("maggba_frame_skip", choices, COUNT(choices), 0);
-	fastForwardSkip = !optionIs("maggba_fast_forward_skip", "disabled");
+	frameSkip = optionChoice("armgba_frame_skip", choices, COUNT(choices), 0);
+	fastForwardSkip = !optionIs("armgba_fast_forward_skip", "disabled");
 	struct retro_audio_buffer_status_callback status = { frameSkip < 0 ? soundBufferStatus : NULL };
 	if (!environment(RETRO_ENVIRONMENT_SET_AUDIO_BUFFER_STATUS_CALLBACK, &status) || frameSkip >= 0) {
 		soundActive = false;
@@ -5389,7 +5389,7 @@ static void watchSessionEnd(void) {
 	sessionOver = true;
 	libretroSessionEnded();
 	libretroPlayOn();
-	notify("Netplay: the session ended; saves now go to magGBA/Remote", 360);
+	notify("Netplay: the session ended; saves now go to armGBA/Remote", 360);
 }
 
 // How to use the Action Replay just loaded, once, as it starts: where its game comes from, or how its
@@ -5815,7 +5815,7 @@ bool retro_unserialize(const void* data, size_t size) {
 static void applyCheatCodes(void) {
 	if (gameBoy) {
 		if (!libretroGbSetCheats((const char* const*) cheatCodes, cheatCodeCount)) {
-			logMessage(RETRO_LOG_WARN, "magGBA: a cheat code is neither Game Genie nor GameShark");
+			logMessage(RETRO_LOG_WARN, "armGBA: a cheat code is neither Game Genie nor GameShark");
 		}
 		return;
 	}
@@ -5823,7 +5823,7 @@ static void applyCheatCodes(void) {
 	for (size_t i = 0; i < cheatCodeCount; ++i) {
 		if (cheatCodes[i] && !cheatsAdd(&cheats, cheatCodes[i])) {
 			char message[160];
-			snprintf(message, sizeof(message), "magGBA: cheat code %.100s isn't one magGBA reads", cheatCodes[i]);
+			snprintf(message, sizeof(message), "armGBA: cheat code %.100s isn't one armGBA reads", cheatCodes[i]);
 			logMessage(RETRO_LOG_WARN, message);
 		}
 	}

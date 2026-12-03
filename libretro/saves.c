@@ -22,11 +22,11 @@
 #include <unistd.h>
 
 // Saves the core reads and writes itself: the other players' saves (where RetroArch keeps their
-// game's save, or in magGBA/Player N), and player 1's save with a pair file or Player 1's Save
+// game's save, or in armGBA/Player N), and player 1's save with a pair file or Player 1's Save
 // Folder.
 //
 // In rollback netplay the host writes them as the game closes. A device that joined keeps the
-// session's saves in magGBA/Remote.
+// session's saves in armGBA/Remote.
 static struct {
 	bool kept;
 	char file[SAVE_PATH_SIZE];
@@ -138,7 +138,7 @@ static void syncFolder(const char* path) {
 // which then takes the old one's place in one step: a write cut off by power loss or a crash leaves
 // the old file whole.
 bool writeWholeFile(const char* path, const void* data, size_t size) {
-	bool const safe = !optionIs("maggba_safe_saves", "disabled");
+	bool const safe = !optionIs("armgba_safe_saves", "disabled");
 	char temporary[SAVE_PATH_SIZE + 8];
 	bool const fits = snprintf(temporary, sizeof(temporary), "%s.tmp", path) < (int) sizeof(temporary);
 	FILE* f = !safe || fits ? fopen(safe ? temporary : path, "wb") : NULL;
@@ -156,7 +156,7 @@ bool writeWholeFile(const char* path, const void* data, size_t size) {
 	}
 	if (!written) {
 		char message[160];
-		snprintf(message, sizeof(message), "magGBA can't write %.120s", path);
+		snprintf(message, sizeof(message), "armGBA can't write %.120s", path);
 		showMessage(message);
 	}
 	return written;
@@ -256,7 +256,7 @@ static void remoteFiles(int player, char file[SAVE_PATH_SIZE], char rtcFile[SAVE
 	remoteSaveFilePath(firstPath, player, "rtc", firstPath, saveDirectory, rtcFile, SAVE_PATH_SIZE);
 }
 
-// Where a player's backups go: beside their save, and player 1's in the save folder's magGBA/Player
+// Where a player's backups go: beside their save, and player 1's in the save folder's armGBA/Player
 // 1 folder.
 static bool backupFiles(int player, char file[SAVE_PATH_SIZE], char rtcFile[SAVE_PATH_SIZE]) {
 	if (player || pairFile) {
@@ -324,7 +324,7 @@ static bool readPlayerSave(int player) {
 }
 
 // Whether RetroArch reads and writes player 1's save. It doesn't when the core keeps that save (in
-// magGBA/Player 1, or with a pair file), or on a device that joined another's netplay session,
+// armGBA/Player 1, or with a pair file), or on a device that joined another's netplay session,
 // where RetroArch would write the host's save over its own as the game closes.
 bool retroArchSaves(void) {
 	return !keptSaves[0].kept && !netplayJoined;
@@ -335,13 +335,13 @@ static bool newerFile(const char* a, const char* b) {
 	return !stat(a, &sa) && (stat(b, &sb) || sa.st_mtime > sb.st_mtime);
 }
 
-// Player 1's save when RetroArch keeps it in its folder but magGBA/Player 1 has a newer one, which
+// Player 1's save when RetroArch keeps it in its folder but armGBA/Player 1 has a newer one, which
 // takes its place on the first frame, after RetroArch has read its own.
 static bool playerOneNewer;
 static char playerOneFile[SAVE_PATH_SIZE];
 static char playerOneRtc[SAVE_PATH_SIZE];
 
-// Player 1's save: kept by the core in magGBA/Player 1 when Player 1's Save Folder says so, or left to
+// Player 1's save: kept by the core in armGBA/Player 1 when Player 1's Save Folder says so, or left to
 // RetroArch. The newer of the two files is read, so changing the option keeps the latest save.
 void readPlayerOneSave(void) {
 	playerOneNewer = false;
@@ -351,8 +351,8 @@ void readPlayerOneSave(void) {
 	char retroArchFile[SAVE_PATH_SIZE], retroArchRtc[SAVE_PATH_SIZE];
 	retroArchFiles(retroArchFile, retroArchRtc);
 	folderFiles(0, playerOneFile, playerOneRtc);
-	const char* value = option("maggba_player1_saves");
-	if (value && !strcmp(value, "maggba")) {
+	const char* value = option("armgba_player1_saves");
+	if (value && !strcmp(value, "armgba")) {
 		bool const older = newerFile(retroArchFile, playerOneFile);
 		keepSave(0, older ? retroArchFile : playerOneFile, older ? retroArchRtc : playerOneRtc, playerOneFile, playerOneRtc);
 		// Written to the folder next time saves are written, though unchanged.
@@ -372,13 +372,13 @@ void readNewerPlayerOne(void) {
 	void* rtc = rtcMemory(0, &rtcSize);
 	readFileInto(playerOneFile, save, size);
 	readFileInto(playerOneRtc, rtc, rtcSize);
-	showMessage("Player 1's save: the newer one, from magGBA/Player 1");
+	showMessage("Player 1's save: the newer one, from armGBA/Player 1");
 }
 
 // The other players' saves. A player on player 1's game gets a save of their own; until they have
 // one, it starts new, or as a copy of player 1's, as the New Players' Saves option says.
 void readOtherSaves(void) {
-	const char* value = option("maggba_new_save");
+	const char* value = option("armgba_new_save");
 	bool const copy = value && !strcmp(value, "copy");
 	for (int player = 1; player < playersHere && !othersBare; ++player) {
 		const char* chosen = player == 1 ? secondPath : otherPaths[player];
@@ -392,7 +392,7 @@ void readOtherSaves(void) {
 }
 
 // Writes the kept saves and clocks that have changed; in netplay only as the game closes, on the
-// device hosting it. A device that joined keeps the session's saves in magGBA/Remote.
+// device hosting it. A device that joined keeps the session's saves in armGBA/Remote.
 void writeCoreSaves(bool closing) {
 	if (netplaySeen && closing && netplayJoined) {
 		keepSession();
@@ -541,7 +541,7 @@ static int backUpPlayer(int player, char stamp[BACKUP_STAMP]) {
 }
 
 static void pruneBackups(const char* saveFile, const char* rtcFile) {
-	const char* value = option("maggba_keep_saves");
+	const char* value = option("armgba_keep_saves");
 	size_t const keep = value ? (size_t) atoi(value) : 10;
 	enum { MOST = 1000 };
 	char (*stamps)[BACKUP_STAMP] = keep ? malloc(MOST * BACKUP_STAMP) : NULL;
@@ -560,7 +560,7 @@ static void pruneBackups(const char* saveFile, const char* rtcFile) {
 }
 
 // A device that joined another's netplay session keeps the session's saves, never over its own, in
-// magGBA/Remote by the session's players, for Load Save.
+// armGBA/Remote by the session's players, for Load Save.
 void keepSession(void) {
 	char unsorted[PATH_SIZE];
 	const char* saveDirectory = saveDirectoryFor(unsorted);
@@ -583,7 +583,7 @@ void keepSession(void) {
 
 // The player Load Save Into names, when they are playing here, or -1.
 static int loadIntoPlayer(void) {
-	const char* into = option("maggba_load_into");
+	const char* into = option("armgba_load_into");
 	char file[SAVE_PATH_SIZE], rtcFile[SAVE_PATH_SIZE];
 	int const player = into && into[0] >= '1' && into[0] <= '4' ? into[0] - '1' : -1;
 	return player >= 0 && saveFiles(player, file, rtcFile) ? player : -1;
@@ -643,7 +643,7 @@ void fillSaveChoices(void) {
 		return;
 	}
 	fillManagerChoices();
-	const char* value = option("maggba_list_saves");
+	const char* value = option("armgba_list_saves");
 	backupsListed = value ? atoi(value) : 0;
 	backupsListed = backupsListed > 0 && backupsListed <= BACKUP_CHOICES ? backupsListed : 10;
 	char files[MAX_PLAYERS][SAVE_PATH_SIZE];
@@ -913,21 +913,21 @@ void checkSessionSave(void) {
 	// Already its own, or Off, with no console of this device's own.
 	if (!save || !size) {
 		if (!joinTold) {
-			notify("Netplay: your own saves won't change; the session's saves are copied to magGBA/Remote when it ends", 360);
+			notify("Netplay: your own saves won't change; the session's saves are copied to armGBA/Remote when it ends", 360);
 		}
 		joinTold = true;
 		return;
 	}
 	// With no save of its own, a new save is as good as one.
 	sessionSaveOurs = ownSave ? !memcmp(ownSave, save, ownSaveSize < size ? ownSaveSize : size) : blankSave(save, size);
-	bool const keeping = optionIs("maggba_keep_progress", "enabled");
+	bool const keeping = optionIs("armgba_keep_progress", "enabled");
 	if (sessionSaveOurs && ownSave) {
 		notify(keeping ? "Netplay: you're playing on your own save; your progress will be saved to it when the session ends"
 		               : "Netplay: you're playing on your own save. To keep your progress in it, turn on Keep My Netplay Progress in Saves",
 		       360);
 	} else if (!joinTold) {
 		notify(sessionSaveOurs && keeping ? "Netplay: you're on a new save; your progress will become your save when the session ends"
-		                                  : "Netplay: your own saves won't change; the session's saves are copied to magGBA/Remote when it ends",
+		                                  : "Netplay: your own saves won't change; the session's saves are copied to armGBA/Remote when it ends",
 		       360);
 	}
 	joinTold = true;
@@ -935,7 +935,7 @@ void checkSessionSave(void) {
 
 // As the session ends: the player's progress becomes this device's own save, the old one backed up.
 static void keepOwnProgress(void) {
-	if (!sessionSaveOurs || !optionIs("maggba_keep_progress", "enabled")) {
+	if (!sessionSaveOurs || !optionIs("armgba_keep_progress", "enabled")) {
 		return;
 	}
 	sessionSaveOurs = false;
@@ -974,7 +974,7 @@ void saveReceived(const char* game, const uint8_t* save, size_t size, const uint
 
 // Save Manager: started with no game, Send Save lists the saves in RetroArch's saves and ROM
 // folders and their Game Boy, Game Boy Color and Game Boy Advance folders, each with its
-// magGBA/Player 2 to 4 saves. A save the
+// armGBA/Player 2 to 4 saves. A save the
 // other device sends goes where Receive Saves Into says, the one it replaces backed up.
 enum { MANAGER_FOLDERS = 32, MANAGER_FOUND = 2048 };
 static char managerFolders[MANAGER_FOLDERS][PATH_SIZE];
@@ -1047,12 +1047,12 @@ static bool retroarchFolder(const char* key, char out[PATH_SIZE]) {
 }
 
 // A folder's Game Boy, Game Boy Color and Game Boy Advance folders, as gb, gbc and gba in any case,
-// and with saves its magGBA folder, as RetroArch sorts saves by content folder or by core.
+// and with saves its armGBA folder, as RetroArch sorts saves by content folder or by core.
 static void addConsoleFolders(const char* folder, bool saves) {
 	DIR* listing = opendir(folder);
 	for (struct dirent* entry; listing && (entry = readdir(listing));) {
 		if (!strcasecmp(entry->d_name, "gb") || !strcasecmp(entry->d_name, "gbc") || !strcasecmp(entry->d_name, "gba") ||
-		    (saves && !strcmp(entry->d_name, "magGBA"))) {
+		    (saves && !strcmp(entry->d_name, "armGBA"))) {
 			char path[PATH_SIZE];
 			snprintf(path, sizeof(path), "%.2000s/%s", folder, entry->d_name);
 			addManagerFolder(path);
@@ -1064,7 +1064,7 @@ static void addConsoleFolders(const char* folder, bool saves) {
 }
 
 // RetroArch's saves folder, as retroarch.cfg names it and as RetroArch gives it, with its console
-// and magGBA folders.
+// and armGBA folders.
 static void addSaveFolders(void) {
 	char folder[PATH_SIZE];
 	const char* directory = NULL;
@@ -1148,8 +1148,8 @@ static void findManagerFolders(void) {
 static void managedFiles(const struct Managed* save, char file[SAVE_PATH_SIZE], char rtcFile[SAVE_PATH_SIZE]) {
 	const char* const folder = managerFolders[save->folder];
 	if (save->player) {
-		snprintf(file, SAVE_PATH_SIZE, "%s/magGBA/Player %d/%s.srm", folder, save->player + 1, save->name);
-		snprintf(rtcFile, SAVE_PATH_SIZE, "%s/magGBA/Player %d/%s.rtc", folder, save->player + 1, save->name);
+		snprintf(file, SAVE_PATH_SIZE, "%s/armGBA/Player %d/%s.srm", folder, save->player + 1, save->name);
+		snprintf(rtcFile, SAVE_PATH_SIZE, "%s/armGBA/Player %d/%s.rtc", folder, save->player + 1, save->name);
 	} else {
 		snprintf(file, SAVE_PATH_SIZE, "%s/%s.srm", folder, save->name);
 		snprintf(rtcFile, SAVE_PATH_SIZE, "%s/%s.rtc", folder, save->name);
@@ -1201,7 +1201,7 @@ static void fillManagerChoices(void) {
 		findSavesIn(folder, 0, managerFolders[folder], found, &count);
 		for (int player = 1; player < MAX_PLAYERS; ++player) {
 			char path[SAVE_PATH_SIZE];
-			snprintf(path, sizeof(path), "%.4095s/magGBA/Player %d", managerFolders[folder], player + 1);
+			snprintf(path, sizeof(path), "%.4095s/armGBA/Player %d", managerFolders[folder], player + 1);
 			findSavesIn(folder, player, path, found, &count);
 		}
 	}
@@ -1268,7 +1268,7 @@ static bool hasFileNamed(const char* folder, const char* name) {
 // own save, else the game, else the save folder.
 static void managerReceived(const char* game, const uint8_t* save, size_t size, const uint8_t* rtc, size_t rtcSize) {
 	char message[400];
-	const char* const into = option("maggba_receive_into");
+	const char* const into = option("armgba_receive_into");
 	int player = into && into[0] >= '1' && into[0] <= '4' ? into[0] - '1' : 0;
 	if (into && !strcmp(into, "auto")) {
 		player = linkHosting() ? 1 : 0;
@@ -1299,8 +1299,8 @@ static void managerReceived(const char* game, const uint8_t* save, size_t size, 
 		snprintf(base, sizeof(base), "%s", file);
 		snprintf(rtcBase, sizeof(rtcBase), "%s", rtcFile);
 	} else {
-		snprintf(base, sizeof(base), "%s/magGBA/Player 1/%s.srm", managerFolders[target.folder], game);
-		snprintf(rtcBase, sizeof(rtcBase), "%s/magGBA/Player 1/%s.rtc", managerFolders[target.folder], game);
+		snprintf(base, sizeof(base), "%s/armGBA/Player 1/%s.srm", managerFolders[target.folder], game);
+		snprintf(rtcBase, sizeof(rtcBase), "%s/armGBA/Player 1/%s.rtc", managerFolders[target.folder], game);
 	}
 	char whose[24] = "your save";
 	if (player) {
@@ -1319,19 +1319,19 @@ static void managerReceived(const char* game, const uint8_t* save, size_t size, 
 // Back Up Save and Load Save act once when chosen, then go back to Off. Chosen when a game starts,
 // as RetroArch may have kept them, they only go back to Off.
 void readSaveActions(bool act) {
-	const char* value = option("maggba_back_up_save");
+	const char* value = option("armgba_back_up_save");
 	if (value && strcmp(value, "off")) {
 		int const player = value[0] - '1';
-		struct retro_variable off = { "maggba_back_up_save", "off" };
+		struct retro_variable off = { "armgba_back_up_save", "off" };
 		environment(RETRO_ENVIRONMENT_SET_VARIABLE, &off);
 		if (act && player >= 0 && player < MAX_PLAYERS) {
 			backUpSave(player);
 		}
 	}
-	value = option("maggba_send_save");
+	value = option("armgba_send_save");
 	if (value && strcmp(value, "off")) {
 		uint32_t const id = (uint32_t) strtoul(value, NULL, 16);
-		struct retro_variable off = { "maggba_send_save", "off" };
+		struct retro_variable off = { "armgba_send_save", "off" };
 		environment(RETRO_ENVIRONMENT_SET_VARIABLE, &off);
 		int which = 0;
 		while (which < managedCount && managed[which].id != id) {
@@ -1343,11 +1343,11 @@ void readSaveActions(bool act) {
 			showMessage("Send Save: that save is gone");
 		}
 	}
-	value = option("maggba_load_save");
+	value = option("armgba_load_save");
 	if (value && strcmp(value, "off")) {
 		char load[BACKUP_STAMP + 4];
 		snprintf(load, sizeof(load), "%s", value);
-		struct retro_variable off = { "maggba_load_save", "off" };
+		struct retro_variable off = { "armgba_load_save", "off" };
 		environment(RETRO_ENVIRONMENT_SET_VARIABLE, &off);
 		int const named = loadIntoPlayer();
 		if (act && load[0] >= '1' && load[0] <= '4' && load[1] == ' ') {
@@ -1363,10 +1363,10 @@ void readSaveActions(bool act) {
 
 // The Saves options whose choices are filled in here.
 void findSaveOptions(void) {
-	loadChoices.option = optionDefinition("maggba_load_save");
-	managerChoices.option = optionDefinition("maggba_send_save");
-	backUpOption = optionDefinition("maggba_back_up_save");
-	loadIntoOption = optionDefinition("maggba_load_into");
+	loadChoices.option = optionDefinition("armgba_load_save");
+	managerChoices.option = optionDefinition("armgba_send_save");
+	backUpOption = optionDefinition("armgba_back_up_save");
+	loadIntoOption = optionDefinition("armgba_load_into");
 }
 
 // The other players' kept saves are forgotten as their consoles stop.
@@ -1380,7 +1380,7 @@ void forgetOtherSaves(void) {
 // Load Save Into changed.
 void saveOptionsChanged(void) {
 	readSaveActions(true);
-	const char* listed = option("maggba_list_saves");
+	const char* listed = option("armgba_list_saves");
 	if ((listed && atoi(listed) != backupsListed) || loadIntoPlayer() != listedInto) {
 		offerSaveChoices();
 	}

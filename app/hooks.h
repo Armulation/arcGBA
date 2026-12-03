@@ -3,10 +3,10 @@
  * This Source Code Form is subject to the terms of the Mozilla Public
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
-#ifndef MAGGBA_APP_HOOKS_H
-#define MAGGBA_APP_HOOKS_H
+#ifndef ARMGBA_APP_HOOKS_H
+#define ARMGBA_APP_HOOKS_H
 
-// What magGBA adds to the shared app (app-hooks.h has what each hook is for).
+// What armGBA adds to the shared app (app-hooks.h has what each hook is for).
 
 #include "app-hooks.h"
 

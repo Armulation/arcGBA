@@ -62,7 +62,7 @@ static inline __attribute__((always_inline)) bool passes(uint32_t cpsr, int cond
 }
 
 // Any ARM instruction, by step.c's decoder and executor. Its condition has passed.
-static void magGeneric(struct GBA* gba, uint32_t opcode, uint32_t address) {
+static void armGeneric(struct GBA* gba, uint32_t opcode, uint32_t address) {
 	struct Inst in;
 	decodeArm(&in, address, opcode);
 	stepExecute(gba, &in);
@@ -704,7 +704,7 @@ static void armCoprocessor(struct GBA* gba, uint32_t opcode, uint32_t address) {
 	if (opcode & 0xF10) {
 		armUndefined(gba, opcode, address);
 	} else {
-		magGeneric(gba, opcode, address);
+		armGeneric(gba, opcode, address);
 	}
 }
 

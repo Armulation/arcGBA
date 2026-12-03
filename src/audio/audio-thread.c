@@ -151,11 +151,11 @@ static void* work(void* context) {
 			continue;
 		}
 #if !defined(__3DS__)
-		// MAGGBA_AUDIO_STALL=n: the worker is late by 3 ms about one time in n, to test the
+		// ARMGBA_AUDIO_STALL=n: the worker is late by 3 ms about one time in n, to test the
 		// emulation thread standing in.
 		static int stallEvery = -1;
 		if (stallEvery < 0) {
-			const char* v = getenv("MAGGBA_AUDIO_STALL");
+			const char* v = getenv("ARMGBA_AUDIO_STALL");
 			stallEvery = v ? atoi(v) : 0;
 		}
 		if (stallEvery && (done * 2654435761u >> 12) % (unsigned) stallEvery == 0) {
@@ -301,7 +301,7 @@ void audioThreadSync(struct GBA* gba) {
 	struct Audio* audio = &gba->audio;
 	const struct Audio* mixed = &thread->copy->audio;
 	struct Event const frameEvent = audio->psg.frameEvent;
-#if defined(MAGGBA_AUDIO_CHECK)
+#if defined(ARMGBA_AUDIO_CHECK)
 	// A test build: everything but where the channels are in their waves must already be the
 	// same (this console's channels aren't run while the thread makes the sound).
 	{

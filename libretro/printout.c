@@ -115,7 +115,7 @@ void printoutFinish(void) {
 			snprintf(message, sizeof(message), "Printed: %.200s", name ? name + 1 : path);
 			notify(message, 240);
 		} else {
-			showMessage("magGBA couldn't save the printout");
+			showMessage("armGBA couldn't save the printout");
 		}
 	}
 	free(paper);

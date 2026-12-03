@@ -874,7 +874,7 @@ bool backendInit(struct Jit* jit) {
 	jit->multiplyCarryRoutine = e.p;
 	emitPreserveCall(&e, jitMultiplyCarry, multiplyCarryArgs, false);
 	xRet(&e);
-	// For MAGGBA_PERFMAP.
+	// For ARMGBA_PERFMAP.
 	static const char* const kinds[8] = { "load32", "load16", "load8", "loadS8", "loadS16", "store32", "store16", "store8" };
 	jitNameCode(jit->spillRoutine, jit->reloadRoutine, "spill");
 	jitNameCode(jit->reloadRoutine, (void*) jit->enter, "reload");
