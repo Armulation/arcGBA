@@ -12,7 +12,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-// mGBA's GBASerializedState (mgba/internal/gba/serialize.h, 0x61000 bytes), the part armGBA can
+// mGBA's GBASerializedState (mgba/internal/gba/serialize.h, 0x61000 bytes), the part magGBA can
 // take: the CPU, memory, I/O registers, timers, DMA and the video line. That's enough to continue
 // from the same spot in a game, but isn't an exact copy: the sound FIFOs, prescaler phases and the
 // place in the line start afresh.

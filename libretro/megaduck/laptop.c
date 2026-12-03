@@ -7,7 +7,7 @@
 // The Mega Duck laptops (CEFA Toys Super QuiQue, Hartung Super Junior): their keyboard, clock,
 // printer and speech sit behind a controller on the serial port. Super Junior SameDuck's emulation
 // of that controller (megaduck_laptop*.c here, Expat-licensed, see LICENSE) runs as it does there;
-// this file wires it to armGB's serial port and to the rest of armGBA.
+// this file wires it to armGB's serial port and to the rest of magGBA.
 //
 // The console clocks a byte out: each bit goes to the controller as it would on the wire, and the
 // bits it answers make the byte the console reads. The controller clocks bytes in on its own, a bit
@@ -336,7 +336,7 @@ void duckLaptopKeyboard(bool down, unsigned keycode, uint32_t character, uint16_
 	}
 }
 
-// Speech: the laptop plays one of six recorded phrases. armGBA plays megaduck-info's recordings of
+// Speech: the laptop plays one of six recorded phrases. magGBA plays megaduck-info's recordings of
 // them, when they're in the system folder under their names there
 // (megaduck_laptop_speech_spanish_1.wav to _6, megaduck_laptop_speech_german_1.wav to _6).
 static int16_t* speech;

@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.13)
-project(armGBA C)
+project(magGBA C)
 
 set(CMAKE_C_STANDARD 11)
 set(CMAKE_C_EXTENSIONS ON)
@@ -53,7 +53,7 @@ set(CORE_SOURCES
 	src/video/video.c
 )
 
-option(ARMGBA_JIT "Build the recompiler, where there is a backend for the CPU" ON)
+option(MAGGBA_JIT "Build the recompiler, where there is a backend for the CPU" ON)
 if(CMAKE_SYSTEM_PROCESSOR MATCHES "x86_64|AMD64")
 	list(APPEND CORE_SOURCES src/video/render-x86.c)
 	set(BACKEND src/cpu/x64/backend.c)
@@ -71,30 +71,30 @@ elseif(CMAKE_SYSTEM_PROCESSOR MATCHES "^arm")
 	check_c_source_compiles("#if !defined(__ARM_ARCH) || __ARM_ARCH < 7 || __ARM_ARCH_PROFILE == 'M'
 #error not ARMv7-A or later
 #endif
-int main(void) { return 0; }" ARMGBA_THUMB2)
-	if(ARMGBA_THUMB2)
+int main(void) { return 0; }" MAGGBA_THUMB2)
+	if(MAGGBA_THUMB2)
 		add_compile_options($<$<COMPILE_LANGUAGE:C>:-mthumb>)
 	endif()
 endif()
-if(ARMGBA_JIT AND BACKEND)
+if(MAGGBA_JIT AND BACKEND)
 	list(APPEND CORE_SOURCES src/cpu/jit.c ${BACKEND})
 else()
 	message(STATUS "No recompiler: every instruction runs on the exact CPU")
 	list(APPEND CORE_SOURCES src/cpu/nojit.c)
 endif()
 
-add_library(armgba STATIC ${CORE_SOURCES})
+add_library(maggba STATIC ${CORE_SOURCES})
 find_package(Threads REQUIRED)
-target_link_libraries(armgba PUBLIC Threads::Threads)
+target_link_libraries(maggba PUBLIC Threads::Threads)
 # Whatever a distribution's toolchain asks for, the core needs the loop vectorizer
-target_compile_options(armgba PRIVATE -O3)
+target_compile_options(maggba PRIVATE -O3)
 # The core is small: let the compiler inline across its files
 include(CheckIPOSupported)
 check_ipo_supported(RESULT ipo)
 if(ipo)
-	set_property(TARGET armgba PROPERTY INTERPROCEDURAL_OPTIMIZATION TRUE)
+	set_property(TARGET maggba PROPERTY INTERPROCEDURAL_OPTIMIZATION TRUE)
 endif()
-target_include_directories(armgba PUBLIC src)
+target_include_directories(maggba PUBLIC src)
 
 # armGB, the Game Boy and Game Boy Color
 file(GLOB ARMGB_SOURCES src/gb/*.c)
@@ -119,27 +119,27 @@ target_link_libraries(gbcmp armgb ${CMAKE_DL_LIBS} m)
 
 # The table-driven CPU against the exact one, an instruction at a time
 add_executable(leancmp EXCLUDE_FROM_ALL tests/leancmp.c)
-target_link_libraries(leancmp armgba m pthread z)
+target_link_libraries(leancmp maggba m pthread z)
 
 # Differential tests against mGBA: -DMGBA_DIR=<mGBA source tree> -DMGBA_LIB=<libmgba.a built with -DCOLOR_16_BIT>,
-# from a tree with tests/mgba-oracle.patch applied (flash saves complete instantly, as in armGBA)
+# from a tree with tests/mgba-oracle.patch applied (flash saves complete instantly, as in magGBA)
 if(MGBA_DIR AND MGBA_LIB)
 	add_library(oracle-mgba STATIC tests/oracle-mgba.c)
 	target_include_directories(oracle-mgba PRIVATE ${MGBA_DIR}/include ${MGBA_DIR}/src ${MGBA_BUILD_INCLUDE})
 	# Must match how libmgba was built, or its structures won't line up
 	target_compile_definitions(oracle-mgba PRIVATE BUILD_STATIC ENABLE_DIRECTORIES ENABLE_VFS ENABLE_VFS_FD
 		HAVE_LOCALTIME_R HAVE_STRDUP HAVE_STRLCPY HAVE_STRNDUP M_CORE_GB M_CORE_GBA USE_PTHREADS _GNU_SOURCE COLOR_16_BIT)
-	add_executable(cpufuzz tests/cpufuzz.c tests/oracle-armgba.c)
-	target_link_libraries(cpufuzz armgba oracle-mgba ${MGBA_LIB} m pthread z)
+	add_executable(cpufuzz tests/cpufuzz.c tests/oracle-maggba.c)
+	target_link_libraries(cpufuzz maggba oracle-mgba ${MGBA_LIB} m pthread z)
 
 	add_library(game-mgba STATIC tests/game-mgba.c)
 	target_include_directories(game-mgba PRIVATE ${MGBA_DIR}/include ${MGBA_DIR}/src ${MGBA_BUILD_INCLUDE})
 	target_compile_definitions(game-mgba PRIVATE BUILD_STATIC ENABLE_DIRECTORIES ENABLE_VFS ENABLE_VFS_FD
 		HAVE_LOCALTIME_R HAVE_STRDUP HAVE_STRLCPY HAVE_STRNDUP M_CORE_GB M_CORE_GBA USE_PTHREADS _GNU_SOURCE COLOR_16_BIT)
-	add_executable(gamecmp tests/gamecmp.c tests/game-armgba.c tests/game-ref.c tests/ref.c tests/mgba-state.c)
-	target_link_libraries(gamecmp armgba game-mgba ${MGBA_LIB} m pthread z)
-	add_executable(bench tests/bench.c tests/game-armgba.c tests/game-ref.c tests/ref.c tests/mgba-state.c)
-	target_link_libraries(bench armgba game-mgba ${MGBA_LIB} m pthread z)
+	add_executable(gamecmp tests/gamecmp.c tests/game-maggba.c tests/game-ref.c tests/ref.c tests/mgba-state.c)
+	target_link_libraries(gamecmp maggba game-mgba ${MGBA_LIB} m pthread z)
+	add_executable(bench tests/bench.c tests/game-maggba.c tests/game-ref.c tests/ref.c tests/mgba-state.c)
+	target_link_libraries(bench maggba game-mgba ${MGBA_LIB} m pthread z)
 endif()
 
 # The libretro core
@@ -155,42 +155,42 @@ set(LIBRETRO_SOURCES libretro/libretro.c libretro/clock.c libretro/lcd.c libretr
 	libretro/megaduck/laptop.c libretro/megaduck/megaduck_laptop.c libretro/megaduck/megaduck_laptop_init.c libretro/megaduck/megaduck_laptop_keyboard.c
 	libretro/megaduck/megaduck_laptop_printer.c libretro/megaduck/megaduck_laptop_rtc.c libretro/megaduck/megaduck_laptop_speech.c
 	libretro/megaduck/megaduck_laptop_buffer_receive.c libretro/megaduck/megaduck_laptop_buffer_send.c)
-add_library(armgba_libretro SHARED ${LIBRETRO_SOURCES})
+add_library(maggba_libretro SHARED ${LIBRETRO_SOURCES})
 # RetroArch for Android lists cores by the _android ending.
 if(ANDROID)
-	set_target_properties(armgba_libretro PROPERTIES OUTPUT_NAME armgba_libretro_android)
+	set_target_properties(maggba_libretro PROPERTIES OUTPUT_NAME maggba_libretro_android)
 endif()
-target_link_libraries(armgba_libretro armgba armgb retro-archive m z)
+target_link_libraries(maggba_libretro maggba armgb retro-archive m z)
 # A toolchain file may leave C++ without an optimisation level
-target_compile_options(armgba_libretro PRIVATE -O2)
-set_target_properties(armgba_libretro PROPERTIES PREFIX "")
+target_compile_options(maggba_libretro PRIVATE -O2)
+set_target_properties(maggba_libretro PROPERTIES PREFIX "")
 if(APPLE)
 	# macOS ld64 uses *.exp files instead of GNU version scripts
-	target_link_options(armgba_libretro PRIVATE -Wl,-exported_symbols_list,${CMAKE_CURRENT_SOURCE_DIR}/libretro/link.exp)
+	target_link_options(maggba_libretro PRIVATE -Wl,-exported_symbols_list,${CMAKE_CURRENT_SOURCE_DIR}/libretro/link.exp)
 else()
-	target_link_options(armgba_libretro PRIVATE -Wl,--version-script=${CMAKE_CURRENT_SOURCE_DIR}/libretro/link.T -Wl,--no-undefined)
+	target_link_options(maggba_libretro PRIVATE -Wl,--version-script=${CMAKE_CURRENT_SOURCE_DIR}/libretro/link.T -Wl,--no-undefined)
 endif()
 
 # Generated ROM/patch fixtures exercise the public loading API, including in-memory frontends.
 if(UNIX AND NOT ANDROID)
 	add_executable(patchload EXCLUDE_FROM_ALL tests/patchload.c)
 	target_include_directories(patchload PRIVATE libretro)
-	target_link_libraries(patchload armgba_libretro z)
+	target_link_libraries(patchload maggba_libretro z)
 	# Trigger fast-forward modes, shared L3 toggle ownership and linked control labels.
 	add_executable(fastforward EXCLUDE_FROM_ALL tests/fastforward.c)
 	target_include_directories(fastforward PRIVATE libretro)
-	target_link_libraries(fastforward armgba_libretro)
+	target_link_libraries(fastforward maggba_libretro)
 endif()
 
-# armgba, the standalone app: Armulators' (armulators/app) with the core linked in, named by
+# maggba, the standalone app: Magulators' (magulators/app) with the core linked in, named by
 # app.cmake, with the Game Boy screens' LCD effects and netplay rules from app/.
-option(ARMGBA_SDL "Build armgba, the standalone SDL2 app" OFF)
-if(ARMGBA_SDL)
-	add_subdirectory(armulators)
+option(MAGGBA_SDL "Build maggba, the standalone SDL2 app" OFF)
+if(MAGGBA_SDL)
+	add_subdirectory(magulators)
 	file(GLOB HOOK_SOURCES app/*.c)
-	armulators_app(armgba-sdl DESCRIPTOR ${CMAKE_CURRENT_SOURCE_DIR}/app.cmake
+	magulators_app(maggba-sdl DESCRIPTOR ${CMAKE_CURRENT_SOURCE_DIR}/app.cmake
 		SOURCES ${LIBRETRO_SOURCES} ${HOOK_SOURCES} INCLUDES ${CMAKE_CURRENT_SOURCE_DIR}/libretro
-		LIBS armgba armgb ARCHIVE retro-archive)
+		LIBS maggba armgb ARCHIVE retro-archive)
 endif()
 
 # gbsync: armGB against SameBoy, an instruction at a time: -DSAMEBOY_DIR=<SameBoy source tree>

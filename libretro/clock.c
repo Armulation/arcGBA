@@ -108,9 +108,9 @@ static void resetClock(void) {
 		notify(libretroGbResetClock() ? "Reset Clock: the clock is cleared, as by a dead battery" : "Reset Clock: this cartridge has no MBC3 clock", 240);
 		return;
 	}
-	struct retro_variable zero = { "armgba_clock_days", "0" };
+	struct retro_variable zero = { "maggba_clock_days", "0" };
 	environment(RETRO_ENVIRONMENT_SET_VARIABLE, &zero);
-	zero.key = "armgba_clock_hours";
+	zero.key = "maggba_clock_hours";
 	environment(RETRO_ENVIRONMENT_SET_VARIABLE, &zero);
 	offset = 0;
 	bool reset = false;
@@ -129,10 +129,10 @@ void readClockOptions(bool act) {
 		{ "stopped", 0 }, { "0.1x", 10 }, { "0.25x", 25 }, { "0.5x", 50 }, { "0.75x", 75 }, { "1x", 100 }, { "1.25x", 125 },
 		{ "1.5x", 150 }, { "2x", 200 }, { "3x", 300 }, { "4x", 400 }, { "6x", 600 }, { "10x", 1000 }, { "24x", 2400 }, { "60x", 6000 },
 	};
-	gameTime = optionIs("armgba_clock_source", "game");
-	percent = optionChoice("armgba_clock_speed", speeds, COUNT(speeds), 100);
-	const char* days = option("armgba_clock_days");
-	const char* hours = option("armgba_clock_hours");
+	gameTime = optionIs("maggba_clock_source", "game");
+	percent = optionChoice("maggba_clock_speed", speeds, COUNT(speeds), 100);
+	const char* days = option("maggba_clock_days");
+	const char* hours = option("maggba_clock_hours");
 	int64_t const wanted = (int64_t) clampInt(days ? atoi(days) : 0, -30, 30) * 24 * HOUR + (int64_t) clampInt(hours ? atoi(hours) : 0, -23, 23) * HOUR;
 	for (int i = 0; consoleTime() && i < playersHere; ++i) {
 		if (hasClock(i) && gbas[i]->gpio.rtc.kept) {
@@ -142,12 +142,12 @@ void readClockOptions(bool act) {
 	offset = wanted;
 	libretroGbSetClock(gameTime, percent, offset);
 	// Reset Clock acts once, when Allow Clock Reset is on, which then goes back to Off.
-	if (optionIs("armgba_clock_reset", "reset")) {
-		struct retro_variable no = { "armgba_clock_reset", "no" };
+	if (optionIs("maggba_clock_reset", "reset")) {
+		struct retro_variable no = { "maggba_clock_reset", "no" };
 		environment(RETRO_ENVIRONMENT_SET_VARIABLE, &no);
-		if (act && optionIs("armgba_clock_reset_allowed", "enabled")) {
+		if (act && optionIs("maggba_clock_reset_allowed", "enabled")) {
 			resetClock();
-			struct retro_variable off = { "armgba_clock_reset_allowed", "disabled" };
+			struct retro_variable off = { "maggba_clock_reset_allowed", "disabled" };
 			environment(RETRO_ENVIRONMENT_SET_VARIABLE, &off);
 			showOptions();
 		}

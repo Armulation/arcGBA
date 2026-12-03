@@ -658,10 +658,10 @@ static bool useSimd;
 static bool checkFast;
 #endif
 
-// ARMGBA_RENDER=reference draws with mGBA's loops alone; =check draws both ways and compares.
+// MAGGBA_RENDER=reference draws with mGBA's loops alone; =check draws both ways and compares.
 void renderInit(void) {
 #if RENDER_SIMD
-	const char* mode = getenv("ARMGBA_RENDER");
+	const char* mode = getenv("MAGGBA_RENDER");
 	bool reference = mode && !strcmp(mode, "reference");
 	checkFast = mode && !strcmp(mode, "check");
 	useSimd = !reference && renderHasSimd();
@@ -671,7 +671,7 @@ void renderInit(void) {
 static void drawBackgroundMode0Reference(struct GBA* gba, struct RenderBackground* background, int y);
 
 #if RENDER_SIMD
-// For ARMGBA_RENDER=check: saves the row as 32-bit pixels, restores it, and compares it over [from,
+// For MAGGBA_RENDER=check: saves the row as 32-bit pixels, restores it, and compares it over [from,
 // to).
 static void rowSave(const struct Renderer* renderer, uint32_t* out) {
 	for (int x = 0; x < SCREEN_WIDTH; ++x) {

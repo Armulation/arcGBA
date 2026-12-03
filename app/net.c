@@ -12,12 +12,12 @@
 
 #include <string.h>
 
-// An option as the session has it: a host running armGBA's firmware, its system folder having no
-// Nintendo BIOS or boot ROM, has the players run armGBA's too.
+// An option as the session has it: a host running magGBA's firmware, its system folder having no
+// Nintendo BIOS or boot ROM, has the players run magGBA's too.
 const char* netSessionValue(const char* key, const char* value) {
 	const char* firmware;
 	bool const own = !libretroFirmwareCrc(&firmware);
-	if (own && ((!strcmp(key, "armgba_bios") && !strcmp(value, "nintendo")) || (!strcmp(key, "armgba_gb_boot_rom") && !strcmp(value, "enabled")))) {
+	if (own && ((!strcmp(key, "maggba_bios") && !strcmp(value, "nintendo")) || (!strcmp(key, "maggba_gb_boot_rom") && !strcmp(value, "enabled")))) {
 		return "open-source";
 	}
 	return value;

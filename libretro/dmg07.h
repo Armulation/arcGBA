@@ -3,8 +3,8 @@
  * This Source Code Form is subject to the terms of the Mozilla Public
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
-#ifndef ARMGBA_LIBRETRO_DMG07_H
-#define ARMGBA_LIBRETRO_DMG07_H
+#ifndef MAGGBA_LIBRETRO_DMG07_H
+#define MAGGBA_LIBRETRO_DMG07_H
 
 // The Four Player Adapter (DMG-07), as Pan Docs and GBE+ describe it. The adapter clocks every Game
 // Boy on it, and a Game Boy answers each byte in the transfer after it.

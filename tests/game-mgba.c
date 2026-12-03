@@ -50,7 +50,7 @@ static struct mLogger quietLogger = { .log = quietLog };
 static uint16_t video[160][240];
 
 static void reset(void) {
-	// The renderer only fills lines as it draws them, so start from white, as armGBA does.
+	// The renderer only fills lines as it draws them, so start from white, as magGBA does.
 	for (int y = 0; y < 160; ++y) {
 		for (int x = 0; x < 240; ++x) {
 			video[y][x] = 0x7FFF;

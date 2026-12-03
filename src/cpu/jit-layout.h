@@ -3,8 +3,8 @@
  * This Source Code Form is subject to the terms of the Mozilla Public
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
-#ifndef ARMGBA_JIT_LAYOUT_H
-#define ARMGBA_JIT_LAYOUT_H
+#ifndef MAGGBA_JIT_LAYOUT_H
+#define MAGGBA_JIT_LAYOUT_H
 
 // For backends that keep blocks' bodies apart from their cold code: how the code memory is laid out,
 // and the retry of a block that doesn't fit. Included after jit-compile.h; the backend defines

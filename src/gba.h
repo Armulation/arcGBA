@@ -3,8 +3,8 @@
  * This Source Code Form is subject to the terms of the Mozilla Public
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
-#ifndef ARMGBA_GBA_H
-#define ARMGBA_GBA_H
+#ifndef MAGGBA_GBA_H
+#define MAGGBA_GBA_H
 
 #include "video/render.h"
 
@@ -893,8 +893,8 @@ uint32_t jitHelperMsrFast(struct GBA*, uint32_t value, uint32_t packed);
 struct GBA* gbaCreate(void);
 void gbaDestroy(struct GBA*);
 bool gbaLoadBios(struct GBA*, const void* data, size_t size);
-// armGBA's own BIOS (bios/), for when there is no gba_bios.bin.
-extern const uint8_t armgbaBios[SIZE_BIOS];
+// magGBA's own BIOS (bios/), for when there is no gba_bios.bin.
+extern const uint8_t maggbaBios[SIZE_BIOS];
 bool gbaLoadRom(struct GBA*, const void* data, size_t size);
 bool gbaMapRom(struct GBA*, const char* path);
 #if defined(__3DS__)

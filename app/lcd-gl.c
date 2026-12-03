@@ -4,7 +4,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
-// The LCD effects on the GPU, as RetroArch's armGBA presets draw them (shaders/): LCD Ghosting and
+// The LCD effects on the GPU, as RetroArch's magGBA presets draw them (shaders/): LCD Ghosting and
 // Interlaced Rows at the console's resolution, from the picture before, then the grid, LCD Subpixels
 // and the Game Boy pixel shadow at the size shown. They run in a GL context of their own, sharing
 // textures with the renderer's, so SDL's own GL state is never touched: the picture goes into a
@@ -111,7 +111,7 @@ static const char vertexSource[] =
 	"	v_at = a_position * 0.5 + 0.5;\n"
 	"}\n";
 
-// armgba-lcd-fade.slang. The first picture, or one after the effects were off, starts from itself.
+// maggba-lcd-fade.slang. The first picture, or one after the effects were off, starts from itself.
 static const char fadeSource[] =
 	"uniform sampler2D u_picture;\n"
 	"uniform sampler2D u_before;\n"
@@ -146,7 +146,7 @@ static const char fadeSource[] =
 	"	gl_FragColor = vec4(next / 255.0, 1.0);\n"
 	"}\n";
 
-// armgba-lcd.slang, with the screen's values from lcd.h; where there's no grid, u_smooth is the
+// maggba-lcd.slang, with the screen's values from lcd.h; where there's no grid, u_smooth is the
 // filter: 1 Smooth, 2 Sharp Smooth (whole pixels, blended only across their edges).
 static const char gridSource[] =
 	"uniform sampler2D u_picture;\n"
@@ -256,7 +256,7 @@ static const char gridSource[] =
 	"	gl_FragColor = vec4(color, 1.0);\n"
 	"}\n";
 
-// armgba-lcd-fade-fast.glsl: ghosting worked out in gamma-encoded color, for slower GPUs.
+// maggba-lcd-fade-fast.glsl: ghosting worked out in gamma-encoded color, for slower GPUs.
 static const char fadeFastSource[] =
 	"uniform sampler2D u_picture;\n"
 	"uniform sampler2D u_before;\n"
@@ -290,7 +290,7 @@ static const char fadeFastSource[] =
 	"	gl_FragColor = vec4(next / 255.0, 1.0);\n"
 	"}\n";
 
-// armgba-lcd-fast.glsl: the gaps as a share of each output pixel, unsnapped, in the color that keeps
+// maggba-lcd-fast.glsl: the gaps as a share of each output pixel, unsnapped, in the color that keeps
 // the screen's brightness, with no subpixels or pixel shadow; the filter as the full grid has it.
 static const char gridFastSource[] =
 	"uniform sampler2D u_picture;\n"

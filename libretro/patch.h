@@ -3,8 +3,8 @@
  * This Source Code Form is subject to the terms of the Mozilla Public
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
-#ifndef ARMGBA_LIBRETRO_PATCH_H
-#define ARMGBA_LIBRETRO_PATCH_H
+#ifndef MAGGBA_LIBRETRO_PATCH_H
+#define MAGGBA_LIBRETRO_PATCH_H
 
 // Soft patches, as RetroArch applies them: a game's IPS, UPS or BPS patch beside it, named as the
 // game is, with .ips, .ups or .bps in place of its extension ("Game.zip#Game.gba" takes the
