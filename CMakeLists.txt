@@ -92,7 +92,7 @@ endif()
 
 add_library(arq_gba STATIC ${CORE_SOURCES})
 find_package(Threads REQUIRED)
-target_link_libraries(arq_gba PUBLIC Threads::Threads PRIVATE arqulators-emit arqulators-common)
+target_link_libraries(arq_gba PUBLIC Threads::Threads arqulators-arm PRIVATE arqulators-emit arqulators-common)
 # Whatever a distribution's toolchain asks for, the core needs the loop vectorizer
 target_compile_options(arq_gba PRIVATE -O3)
 # The core is small: let the compiler inline across its files

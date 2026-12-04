@@ -8,6 +8,8 @@
 
 #include "video/render.h"
 
+#include "arm.h"
+
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
@@ -44,26 +46,6 @@ enum {
 	REGION_ROM2_EX = 0xD,
 	REGION_SRAM = 0xE,
 	REGION_SRAM_MIRROR = 0xF,
-};
-
-enum {
-	MODE_USER = 0x10,
-	MODE_FIQ = 0x11,
-	MODE_IRQ = 0x12,
-	MODE_SUPERVISOR = 0x13,
-	MODE_ABORT = 0x17,
-	MODE_UNDEFINED = 0x1B,
-	MODE_SYSTEM = 0x1F,
-};
-
-enum {
-	PSR_N = 1u << 31,
-	PSR_Z = 1u << 30,
-	PSR_C = 1u << 29,
-	PSR_V = 1u << 28,
-	PSR_I = 1u << 7,
-	PSR_F = 1u << 6,
-	PSR_T = 1u << 5,
 };
 
 enum {
@@ -886,7 +868,7 @@ bool cpuModeHasSpsr(unsigned mode);
 bool cpuMultiplyCarryFull(uint32_t multiplier);
 bool cpuMultiplyCarryLow(uint32_t multiplicand, uint32_t multiplier, uint32_t accum);
 bool cpuMultiplyCarryHigh(uint32_t multiplicand, uint32_t multiplier, uint32_t accumHi, bool sign);
-void jitHelperMsr(struct GBA*, uint32_t value, uint32_t packed);
+void cpuMsr(struct GBA*, uint32_t value, uint32_t packed);
 uint32_t jitHelperMsrFast(struct GBA*, uint32_t value, uint32_t packed);
 
 // gba.c

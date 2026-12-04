@@ -965,7 +965,7 @@ static void armStatus(struct GBA* gba, uint32_t opcode, uint32_t address) {
 		}
 		bool const spsr = opcode & 0x00400000;
 		uint32_t const fieldMask = ((opcode & 0x00010000) ? 0xFF : 0) | ((opcode & 0x00080000) ? 0xFF000000 : 0);
-		jitHelperMsr(gba, value, fieldMask | (spsr ? 0x100 : 0));
+		cpuMsr(gba, value, fieldMask | (spsr ? 0x100 : 0));
 		if (spsr) {
 			return;
 		}
