@@ -118,7 +118,7 @@ target_link_libraries(gbcmp arqulators-gb ${CMAKE_DL_LIBS} m)
 
 # The table-driven CPU against the exact one, an instruction at a time
 add_executable(leancmp EXCLUDE_FROM_ALL tests/leancmp.c)
-target_link_libraries(leancmp arq_gba m pthread z)
+target_link_libraries(leancmp arq_gba m pthread ZLIB::ZLIB)
 
 # Differential tests against mGBA: -DMGBA_DIR=<mGBA source tree> -DMGBA_LIB=<libmgba.a built with -DCOLOR_16_BIT>,
 # from a tree with tests/mgba-oracle.patch applied (flash saves complete instantly, as in arqGBA)
@@ -129,16 +129,16 @@ if(MGBA_DIR AND MGBA_LIB)
 	target_compile_definitions(oracle-mgba PRIVATE BUILD_STATIC ENABLE_DIRECTORIES ENABLE_VFS ENABLE_VFS_FD
 		HAVE_LOCALTIME_R HAVE_STRDUP HAVE_STRLCPY HAVE_STRNDUP M_CORE_GB M_CORE_GBA USE_PTHREADS _GNU_SOURCE COLOR_16_BIT)
 	add_executable(cpufuzz tests/cpufuzz.c tests/oracle-arq_gba.c)
-	target_link_libraries(cpufuzz arq_gba oracle-mgba ${MGBA_LIB} m pthread z)
+	target_link_libraries(cpufuzz arq_gba oracle-mgba ${MGBA_LIB} m pthread ZLIB::ZLIB)
 
 	add_library(game-mgba STATIC tests/game-mgba.c)
 	target_include_directories(game-mgba PRIVATE ${MGBA_DIR}/include ${MGBA_DIR}/src ${MGBA_BUILD_INCLUDE})
 	target_compile_definitions(game-mgba PRIVATE BUILD_STATIC ENABLE_DIRECTORIES ENABLE_VFS ENABLE_VFS_FD
 		HAVE_LOCALTIME_R HAVE_STRDUP HAVE_STRLCPY HAVE_STRNDUP M_CORE_GB M_CORE_GBA USE_PTHREADS _GNU_SOURCE COLOR_16_BIT)
 	add_executable(gamecmp tests/gamecmp.c tests/game-arq_gba.c tests/game-ref.c tests/ref.c tests/mgba-state.c)
-	target_link_libraries(gamecmp arq_gba game-mgba ${MGBA_LIB} m pthread z)
+	target_link_libraries(gamecmp arq_gba game-mgba ${MGBA_LIB} m pthread ZLIB::ZLIB)
 	add_executable(bench tests/bench.c tests/game-arq_gba.c tests/game-ref.c tests/ref.c tests/mgba-state.c)
-	target_link_libraries(bench arq_gba game-mgba ${MGBA_LIB} m pthread z)
+	target_link_libraries(bench arq_gba game-mgba ${MGBA_LIB} m pthread ZLIB::ZLIB)
 endif()
 
 # The libretro core, with Arqulators' soft patches and worker threads (arqulators-libretro), and RetroArch's
@@ -152,7 +152,7 @@ add_library(arq_gba_libretro SHARED ${LIBRETRO_SOURCES})
 if(ANDROID)
 	set_target_properties(arq_gba_libretro PROPERTIES OUTPUT_NAME arq_gba_libretro_android)
 endif()
-target_link_libraries(arq_gba_libretro arq_gba arqulators-gb arqulators-libretro arqulators-archive m z)
+target_link_libraries(arq_gba_libretro arq_gba arqulators-gb arqulators-libretro arqulators-archive m ZLIB::ZLIB)
 # A toolchain file may leave C++ without an optimisation level
 target_compile_options(arq_gba_libretro PRIVATE -O2)
 set_target_properties(arq_gba_libretro PROPERTIES PREFIX "")
@@ -167,7 +167,7 @@ endif()
 if(UNIX AND NOT ANDROID)
 	add_executable(patchload EXCLUDE_FROM_ALL tests/patchload.c)
 	target_include_directories(patchload PRIVATE libretro)
-	target_link_libraries(patchload arq_gba_libretro z)
+	target_link_libraries(patchload arq_gba_libretro ZLIB::ZLIB)
 	# Trigger fast-forward modes, shared L3 toggle ownership and linked control labels.
 	add_executable(fastforward EXCLUDE_FROM_ALL tests/fastforward.c)
 	target_include_directories(fastforward PRIVATE libretro)
