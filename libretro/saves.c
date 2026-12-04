@@ -138,7 +138,7 @@ static void syncFolder(const char* path) {
 // which then takes the old one's place in one step: a write cut off by power loss or a crash leaves
 // the old file whole.
 bool writeWholeFile(const char* path, const void* data, size_t size) {
-	bool const safe = !optionIs("arq_gba_safe_saves", "disabled");
+	bool const safe = !optionIs(environment, "arq_gba_safe_saves", "disabled");
 	char temporary[SAVE_PATH_SIZE + 8];
 	bool const fits = snprintf(temporary, sizeof(temporary), "%s.tmp", path) < (int) sizeof(temporary);
 	FILE* f = !safe || fits ? fopen(safe ? temporary : path, "wb") : NULL;
@@ -351,7 +351,7 @@ void readPlayerOneSave(void) {
 	char retroArchFile[SAVE_PATH_SIZE], retroArchRtc[SAVE_PATH_SIZE];
 	retroArchFiles(retroArchFile, retroArchRtc);
 	folderFiles(0, playerOneFile, playerOneRtc);
-	const char* value = option("arq_gba_player1_saves");
+	const char* value = optionValue(environment, "arq_gba_player1_saves");
 	if (value && !strcmp(value, "arq_gba")) {
 		bool const older = newerFile(retroArchFile, playerOneFile);
 		keepSave(0, older ? retroArchFile : playerOneFile, older ? retroArchRtc : playerOneRtc, playerOneFile, playerOneRtc);
@@ -378,7 +378,7 @@ void readNewerPlayerOne(void) {
 // The other players' saves. A player on player 1's game gets a save of their own; until they have
 // one, it starts new, or as a copy of player 1's, as the New Players' Saves option says.
 void readOtherSaves(void) {
-	const char* value = option("arq_gba_new_save");
+	const char* value = optionValue(environment, "arq_gba_new_save");
 	bool const copy = value && !strcmp(value, "copy");
 	for (int player = 1; player < playersHere && !othersBare; ++player) {
 		const char* chosen = player == 1 ? secondPath : otherPaths[player];
@@ -541,7 +541,7 @@ static int backUpPlayer(int player, char stamp[BACKUP_STAMP]) {
 }
 
 static void pruneBackups(const char* saveFile, const char* rtcFile) {
-	const char* value = option("arq_gba_keep_saves");
+	const char* value = optionValue(environment, "arq_gba_keep_saves");
 	size_t const keep = value ? (size_t) atoi(value) : 10;
 	enum { MOST = 1000 };
 	char (*stamps)[BACKUP_STAMP] = keep ? malloc(MOST * BACKUP_STAMP) : NULL;
@@ -583,7 +583,7 @@ void keepSession(void) {
 
 // The player Load Save Into names, when they are playing here, or -1.
 static int loadIntoPlayer(void) {
-	const char* into = option("arq_gba_load_into");
+	const char* into = optionValue(environment, "arq_gba_load_into");
 	char file[SAVE_PATH_SIZE], rtcFile[SAVE_PATH_SIZE];
 	int const player = into && into[0] >= '1' && into[0] <= '4' ? into[0] - '1' : -1;
 	return player >= 0 && saveFiles(player, file, rtcFile) ? player : -1;
@@ -643,7 +643,7 @@ void fillSaveChoices(void) {
 		return;
 	}
 	fillManagerChoices();
-	const char* value = option("arq_gba_list_saves");
+	const char* value = optionValue(environment, "arq_gba_list_saves");
 	backupsListed = value ? atoi(value) : 0;
 	backupsListed = backupsListed > 0 && backupsListed <= BACKUP_CHOICES ? backupsListed : 10;
 	char files[MAX_PLAYERS][SAVE_PATH_SIZE];
@@ -920,7 +920,7 @@ void checkSessionSave(void) {
 	}
 	// With no save of its own, a new save is as good as one.
 	sessionSaveOurs = ownSave ? !memcmp(ownSave, save, ownSaveSize < size ? ownSaveSize : size) : blankSave(save, size);
-	bool const keeping = optionIs("arq_gba_keep_progress", "enabled");
+	bool const keeping = optionIs(environment, "arq_gba_keep_progress", "enabled");
 	if (sessionSaveOurs && ownSave) {
 		notify(keeping ? "Netplay: you're playing on your own save; your progress will be saved to it when the session ends"
 		               : "Netplay: you're playing on your own save. To keep your progress in it, turn on Keep My Netplay Progress in Saves",
@@ -935,7 +935,7 @@ void checkSessionSave(void) {
 
 // As the session ends: the player's progress becomes this device's own save, the old one backed up.
 static void keepOwnProgress(void) {
-	if (!sessionSaveOurs || !optionIs("arq_gba_keep_progress", "enabled")) {
+	if (!sessionSaveOurs || !optionIs(environment, "arq_gba_keep_progress", "enabled")) {
 		return;
 	}
 	sessionSaveOurs = false;
@@ -1268,7 +1268,7 @@ static bool hasFileNamed(const char* folder, const char* name) {
 // own save, else the game, else the save folder.
 static void managerReceived(const char* game, const uint8_t* save, size_t size, const uint8_t* rtc, size_t rtcSize) {
 	char message[400];
-	const char* const into = option("arq_gba_receive_into");
+	const char* const into = optionValue(environment, "arq_gba_receive_into");
 	int player = into && into[0] >= '1' && into[0] <= '4' ? into[0] - '1' : 0;
 	if (into && !strcmp(into, "auto")) {
 		player = linkHosting() ? 1 : 0;
@@ -1319,7 +1319,7 @@ static void managerReceived(const char* game, const uint8_t* save, size_t size, 
 // Back Up Save and Load Save act once when chosen, then go back to Off. Chosen when a game starts,
 // as RetroArch may have kept them, they only go back to Off.
 void readSaveActions(bool act) {
-	const char* value = option("arq_gba_back_up_save");
+	const char* value = optionValue(environment, "arq_gba_back_up_save");
 	if (value && strcmp(value, "off")) {
 		int const player = value[0] - '1';
 		struct retro_variable off = { "arq_gba_back_up_save", "off" };
@@ -1328,7 +1328,7 @@ void readSaveActions(bool act) {
 			backUpSave(player);
 		}
 	}
-	value = option("arq_gba_send_save");
+	value = optionValue(environment, "arq_gba_send_save");
 	if (value && strcmp(value, "off")) {
 		uint32_t const id = (uint32_t) strtoul(value, NULL, 16);
 		struct retro_variable off = { "arq_gba_send_save", "off" };
@@ -1343,7 +1343,7 @@ void readSaveActions(bool act) {
 			showMessage("Send Save: that save is gone");
 		}
 	}
-	value = option("arq_gba_load_save");
+	value = optionValue(environment, "arq_gba_load_save");
 	if (value && strcmp(value, "off")) {
 		char load[BACKUP_STAMP + 4];
 		snprintf(load, sizeof(load), "%s", value);
@@ -1380,7 +1380,7 @@ void forgetOtherSaves(void) {
 // Load Save Into changed.
 void saveOptionsChanged(void) {
 	readSaveActions(true);
-	const char* listed = option("arq_gba_list_saves");
+	const char* listed = optionValue(environment, "arq_gba_list_saves");
 	if ((listed && atoi(listed) != backupsListed) || loadIntoPlayer() != listedInto) {
 		offerSaveChoices();
 	}

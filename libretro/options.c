@@ -72,25 +72,6 @@ static void fillClockOffsets(struct retro_core_option_v2_definition* definitions
 	}
 }
 
-// Older frontends take each option as "Label; value|value", the default first, made here from the
-// definitions.
-static void setVariables(retro_environment_t callback, const struct retro_core_option_v2_definition* definitions) {
-	static struct retro_variable variables[128];
-	static char text[128][1024];
-	int n = 0;
-	for (; definitions->key && n < 127; ++definitions, ++n) {
-		size_t at = snprintf(text[n], sizeof(text[n]), "%s; %s", definitions->desc, definitions->default_value);
-		for (int i = 0; definitions->values[i].value && at < sizeof(text[n]); ++i) {
-			if (strcmp(definitions->values[i].value, definitions->default_value)) {
-				at += snprintf(text[n] + at, sizeof(text[n]) - at, "|%s", definitions->values[i].value);
-			}
-		}
-		variables[n] = (struct retro_variable) { definitions->key, text[n] };
-	}
-	variables[n] = (struct retro_variable) { NULL, NULL };
-	callback(RETRO_ENVIRONMENT_SET_VARIABLES, variables);
-}
-
 // Keys and values match saved configurations; labels are what the menu shows. showOptions hides
 // the options that do nothing for the game and Link Mode.
 // A layer's switch under Layer Selection, and a sound channel's under Channel Selection
@@ -526,52 +507,30 @@ static struct retro_core_option_v2_category optionCategories[] = {
 
 static struct retro_core_options_v2 optionsV2 = { optionCategories, optionDefinitions };
 
-const char* option(const char* key) {
-	struct retro_variable variable = { key, NULL };
-	return environment(RETRO_ENVIRONMENT_GET_VARIABLE, &variable) ? variable.value : NULL;
-}
-
-bool optionIs(const char* key, const char* wanted) {
-	const char* const value = option(key);
-	return value && !strcmp(value, wanted);
-}
-
-
-// The number for the option's value, or fallback if the value isn't one of the choices.
-int optionChoice(const char* key, const struct Choice* choices, size_t count, int fallback) {
-	const char* const value = option(key);
-	for (size_t i = 0; value && i < count; ++i) {
-		if (!strcmp(value, choices[i].value)) {
-			return choices[i].number;
-		}
-	}
-	return fallback;
-}
-
 // A cheat cartridge or a Mega Duck plays alone, whatever Link Mode says.
 bool togetherWanted(void) {
-	const char* value = option("arq_gba_link_mode");
+	const char* value = optionValue(environment, "arq_gba_link_mode");
 	return !actionReplayLoaded && !megaDuckGame && value && !strcmp(value, "together");
 }
 
 bool separateWanted(void) {
-	const char* value = option("arq_gba_link_mode");
+	const char* value = optionValue(environment, "arq_gba_link_mode");
 	return value && !strcmp(value, "separate");
 }
 
 bool gamecubeWanted(void) {
-	const char* value = option("arq_gba_link_mode");
+	const char* value = optionValue(environment, "arq_gba_link_mode");
 	return value && !strcmp(value, "gamecube");
 }
 
 int playersWanted(void) {
-	const char* value = option("arq_gba_link_players");
+	const char* value = optionValue(environment, "arq_gba_link_players");
 	return clampInt(value ? atoi(value) : 2, 2, MAX_PLAYERS);
 }
 
 // Three or four Game Boys always use the Four Player Adapter.
 bool adapterWanted(int count) {
-	const char* value = option("arq_gba_gb_link_port");
+	const char* value = optionValue(environment, "arq_gba_gb_link_port");
 	return count > 2 || (value && !strcmp(value, "adapter"));
 }
 
@@ -582,8 +541,8 @@ bool showOptions(void) {
 	bool const advance = gba && !gameBoy;
 	// Keep the saved choices intact while explaining when the trigger action overrides them.
 	struct retro_core_option_v2_definition* const l2 = optionDefinition("arq_gba_link_l2");
-	bool const turbo = advance && optionIs("arq_gba_l2_r2", "turbo");
-	const char* const fastLabel = turbo || optionIs("arq_gba_l2_r2", "off") ? "Fast-Forward (Disabled)" : "Fast-Forward";
+	bool const turbo = advance && optionIs(environment, "arq_gba_l2_r2", "turbo");
+	const char* const fastLabel = turbo || optionIs(environment, "arq_gba_l2_r2", "off") ? "Fast-Forward (Disabled)" : "Fast-Forward";
 	const char* const layoutLabel = turbo ? "Previous Layout (Disabled)" : "Previous Layout";
 	bool changed = strcmp(l2->values[0].label, fastLabel) || strcmp(l2->values[1].label, layoutLabel);
 	if (changed) {
@@ -597,13 +556,13 @@ bool showOptions(void) {
 	int const devices = advance ? gba->gpio.devices : 0;
 	bool const together = togetherWanted();
 	bool const linked = together || separateWanted();
-	bool const effects = optionIs("arq_gba_lcd_effects", "enabled");
-	bool const scaled = effects && !optionIs("arq_gba_lcd_grid", "disabled");
+	bool const effects = optionIs(environment, "arq_gba_lcd_effects", "enabled");
+	bool const scaled = effects && !optionIs(environment, "arq_gba_lcd_grid", "disabled");
 	enum LibretroGbClock const gbClock = gameBoy ? libretroGbClock() : LIBRETRO_GB_NO_CLOCK;
 	bool const clock = devices & HW_RTC || gbClock;
-	bool const gameTime = optionIs("arq_gba_clock_source", "game");
-	bool const layers = optionIs("arq_gba_layer_selection", "enabled");
-	bool const channels = optionIs("arq_gba_channel_selection", "enabled");
+	bool const gameTime = optionIs(environment, "arq_gba_clock_source", "game");
+	bool const layers = optionIs(environment, "arq_gba_layer_selection", "enabled");
+	bool const channels = optionIs(environment, "arq_gba_channel_selection", "enabled");
 	const struct {
 		const char* key;
 		bool shown;
@@ -611,7 +570,7 @@ bool showOptions(void) {
 		{ "arq_gba_skip_bios", !gameBoy },
 		{ "arq_gba_bios", !gameBoy },
 		{ "arq_gba_cpu_clock", true },
-		{ "arq_gba_cpu_clock_boot", !optionIs("arq_gba_cpu_clock", "100") },
+		{ "arq_gba_cpu_clock_boot", !optionIs(environment, "arq_gba_cpu_clock", "100") },
 		{ "arq_gba_cpu_core", !gameBoy },
 		{ "arq_gba_low_memory", !gameBoy },
 		{ "arq_gba_clock_source", clock },
@@ -619,7 +578,7 @@ bool showOptions(void) {
 		{ "arq_gba_clock_days", clock && gbClock != LIBRETRO_GB_HUC3_CLOCK },
 		{ "arq_gba_clock_hours", clock && gbClock != LIBRETRO_GB_HUC3_CLOCK },
 		{ "arq_gba_clock_reset_allowed", gbClock == LIBRETRO_GB_MBC3_CLOCK || devices & HW_RTC },
-		{ "arq_gba_clock_reset", (gbClock == LIBRETRO_GB_MBC3_CLOCK || devices & HW_RTC) && optionIs("arq_gba_clock_reset_allowed", "enabled") },
+		{ "arq_gba_clock_reset", (gbClock == LIBRETRO_GB_MBC3_CLOCK || devices & HW_RTC) && optionIs(environment, "arq_gba_clock_reset_allowed", "enabled") },
 		{ "arq_gba_threaded_video", !gameBoy },
 		{ "arq_gba_threaded_audio", !gameBoy },
 		{ "arq_gba_fast_forward_skip", !gameBoy },
@@ -641,23 +600,23 @@ bool showOptions(void) {
 		{ "arq_gba_batched_drawing", !gameBoy && !threadedVideo },
 		{ "arq_gba_lcd_ghosting", effects },
 		{ "arq_gba_lcd_grid", effects },
-		{ "arq_gba_lcd_screen", effects && optionIs("arq_gba_lcd_grid", "fit") },
-		{ "arq_gba_lcd_width_hundreds", effects && optionIs("arq_gba_lcd_grid", "fit") && optionIs("arq_gba_lcd_screen", "custom") },
-		{ "arq_gba_lcd_width_tens", effects && optionIs("arq_gba_lcd_grid", "fit") && optionIs("arq_gba_lcd_screen", "custom") },
-		{ "arq_gba_lcd_width_ones", effects && optionIs("arq_gba_lcd_grid", "fit") && optionIs("arq_gba_lcd_screen", "custom") },
-		{ "arq_gba_lcd_height_hundreds", effects && optionIs("arq_gba_lcd_grid", "fit") && optionIs("arq_gba_lcd_screen", "custom") },
-		{ "arq_gba_lcd_height_tens", effects && optionIs("arq_gba_lcd_grid", "fit") && optionIs("arq_gba_lcd_screen", "custom") },
-		{ "arq_gba_lcd_height_ones", effects && optionIs("arq_gba_lcd_grid", "fit") && optionIs("arq_gba_lcd_screen", "custom") },
+		{ "arq_gba_lcd_screen", effects && optionIs(environment, "arq_gba_lcd_grid", "fit") },
+		{ "arq_gba_lcd_width_hundreds", effects && optionIs(environment, "arq_gba_lcd_grid", "fit") && optionIs(environment, "arq_gba_lcd_screen", "custom") },
+		{ "arq_gba_lcd_width_tens", effects && optionIs(environment, "arq_gba_lcd_grid", "fit") && optionIs(environment, "arq_gba_lcd_screen", "custom") },
+		{ "arq_gba_lcd_width_ones", effects && optionIs(environment, "arq_gba_lcd_grid", "fit") && optionIs(environment, "arq_gba_lcd_screen", "custom") },
+		{ "arq_gba_lcd_height_hundreds", effects && optionIs(environment, "arq_gba_lcd_grid", "fit") && optionIs(environment, "arq_gba_lcd_screen", "custom") },
+		{ "arq_gba_lcd_height_tens", effects && optionIs(environment, "arq_gba_lcd_grid", "fit") && optionIs(environment, "arq_gba_lcd_screen", "custom") },
+		{ "arq_gba_lcd_height_ones", effects && optionIs(environment, "arq_gba_lcd_grid", "fit") && optionIs(environment, "arq_gba_lcd_screen", "custom") },
 		{ "arq_gba_lcd_gaps", scaled },
 		{ "arq_gba_lcd_subpixels", scaled && lcdHasSubpixels() },
 		{ "arq_gba_lcd_shadow", scaled && libretroLcdShadow() },
-		{ "arq_gba_lcd_shadow_distance", scaled && libretroLcdShadow() && !optionIs("arq_gba_lcd_shadow", "off") },
+		{ "arq_gba_lcd_shadow_distance", scaled && libretroLcdShadow() && !optionIs(environment, "arq_gba_lcd_shadow", "off") },
 		{ "arq_gba_color_correction", !gameBoy },
 		// LCD Scale turns HD off, so while it's on HD isn't shown, and comes back as it was.
 		{ "arq_gba_hd_affine", !gameBoy && !scaled },
 		{ "arq_gba_solar_sensor", !gameBoy && (!advance || devices & HW_LIGHT_SENSOR) },
 		{ "arq_gba_gb_tilt", (!gameBoy && !advance) || devices & (HW_TILT | HW_GYRO) || (gameBoy && tiltCartridge) },
-		{ "arq_gba_motion_rotation", ((!gameBoy && !advance) || devices & HW_TILT || (gameBoy && tiltCartridge)) && optionIs("arq_gba_gb_tilt", "device") },
+		{ "arq_gba_motion_rotation", ((!gameBoy && !advance) || devices & HW_TILT || (gameBoy && tiltCartridge)) && optionIs(environment, "arq_gba_gb_tilt", "device") },
 		{ "arq_gba_link_port", !gameBoy && linked },
 		{ "arq_gba_gb_model", !advance && !megaDuckGame },
 		{ "arq_gba_gb_boot_rom", !advance && !megaDuckGame },
@@ -679,23 +638,23 @@ bool showOptions(void) {
 		{ "arq_gba_action_replay_button", replayHasButton() },
 		{ "arq_gba_gb_color_correction", !advance },
 		{ "arq_gba_gb_audio_filter", !advance },
-		{ "arq_gba_gba_audio_output", advance || !gameBoy || (!megaDuckGame && (gbOnAdvance || optionIs("arq_gba_gb_model", "Game Boy Advance"))) },
+		{ "arq_gba_gba_audio_output", advance || !gameBoy || (!megaDuckGame && (gbOnAdvance || optionIs(environment, "arq_gba_gb_model", "Game Boy Advance"))) },
 		{ "arq_gba_gb_screen", !advance },
 		{ "arq_gba_gb_contrast", lcdCastsShadow() },
-		{ "arq_gba_gb_advance_border", !advance && !megaDuckGame && (gbOnAdvance || optionIs("arq_gba_gb_model", "Game Boy Advance")) },
-		{ "arq_gba_gb_advance_panel", !advance && !megaDuckGame && (gbOnAdvance || optionIs("arq_gba_gb_model", "Game Boy Advance")) },
+		{ "arq_gba_gb_advance_border", !advance && !megaDuckGame && (gbOnAdvance || optionIs(environment, "arq_gba_gb_model", "Game Boy Advance")) },
+		{ "arq_gba_gb_advance_panel", !advance && !megaDuckGame && (gbOnAdvance || optionIs(environment, "arq_gba_gb_model", "Game Boy Advance")) },
 		{ "arq_gba_lcd_interleave", effects && lcdHasSubpixels() },
-		{ "arq_gba_lcd_threads", effects && (!optionIs("arq_gba_lcd_ghosting", "disabled") || !optionIs("arq_gba_lcd_grid", "disabled") || optionIs("arq_gba_lcd_interleave", "enabled")) },
+		{ "arq_gba_lcd_threads", effects && (!optionIs(environment, "arq_gba_lcd_ghosting", "disabled") || !optionIs(environment, "arq_gba_lcd_grid", "disabled") || optionIs(environment, "arq_gba_lcd_interleave", "enabled")) },
 		{ "arq_gba_gb_link_port", !advance && together },
 		{ "arq_gba_gb_link_timing", !advance && separateWanted() },
-		{ "arq_gba_gb_printer", !advance && optionIs("arq_gba_link_mode", "off") },
+		{ "arq_gba_gb_printer", !advance && optionIs(environment, "arq_gba_link_mode", "off") },
 		{ "arq_gba_link_players", together },
 		{ "arq_gba_link_screens", together },
 		{ "arq_gba_link_l2", together },
 		{ "arq_gba_r2_follows", together },
 		{ "arq_gba_player_numbers", together },
-		{ "arq_gba_switch_controller", together || optionIs("arq_gba_shared_controls", "pass around") },
-		{ "arq_gba_shared_controls", optionIs("arq_gba_link_mode", "off") },
+		{ "arq_gba_switch_controller", together || optionIs(environment, "arq_gba_shared_controls", "pass around") },
+		{ "arq_gba_shared_controls", optionIs(environment, "arq_gba_link_mode", "off") },
 		{ "arq_gba_player2_game", together },
 		{ "arq_gba_new_save", together },
 		{ "arq_gba_load_into", together && !noGameLoaded() && !netplaySeen && !linkSession() },
@@ -731,22 +690,19 @@ void setOptions(void) {
 	showOptions();
 }
 
-// Gives the frontend the options: as definitions it can show and hide, returning true, or to an older
-// frontend as plain variables.
-bool optionsGive(retro_environment_t callback) {
+// Gives the frontend the options (Arqulators' optionsGive), the choices made here filled in first: as
+// definitions it can show and hide, returning true, or to an older frontend as plain variables.
+bool giveOptions(retro_environment_t callback) {
 	fillTurboPeriods(optionDefinitions);
 	fillClockOffsets(optionDefinitions);
 	fillScreenSizes(optionDefinitions);
-	unsigned version = 0;
-	if (callback(RETRO_ENVIRONMENT_GET_CORE_OPTIONS_VERSION, &version) && version >= 2) {
-		callback(RETRO_ENVIRONMENT_SET_CORE_OPTIONS_V2, &optionsV2);
-		coreOptions = &optionsV2;
-		struct retro_core_options_update_display_callback display = { showOptions };
-		callback(RETRO_ENVIRONMENT_SET_CORE_OPTIONS_UPDATE_DISPLAY_CALLBACK, &display);
-		return true;
+	if (!optionsGive(callback, &optionsV2)) {
+		return false;
 	}
-	setVariables(callback, optionDefinitions);
-	return false;
+	coreOptions = &optionsV2;
+	struct retro_core_options_update_display_callback display = { showOptions };
+	callback(RETRO_ENVIRONMENT_SET_CORE_OPTIONS_UPDATE_DISPLAY_CALLBACK, &display);
+	return true;
 }
 
 struct retro_core_option_v2_definition* optionDefinition(const char* key) {

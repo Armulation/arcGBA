@@ -465,7 +465,7 @@ void retro_set_environment(retro_environment_t callback) {
 		logPrintf = logging.log;
 	}
 	// The options whose choices the core fills in, with a frontend that takes them.
-	if (optionsGive(callback)) {
+	if (giveOptions(callback)) {
 		secondOption = optionDefinition("arq_gba_player2_game");
 		slotOption = optionDefinition("arq_gba_megaduck_slot");
 		replayOption = optionDefinition("arq_gba_action_replay_game");
@@ -476,7 +476,7 @@ void retro_set_environment(retro_environment_t callback) {
 	}
 	// Low Memory: the frontend gives the core the game's path, and the core maps the file.
 	static const struct retro_system_content_info_override mapped[] = { { "gba|bin", true, false }, { NULL, false, false } };
-	if (optionIs("arq_gba_low_memory", "enabled")) {
+	if (optionIs(environment, "arq_gba_low_memory", "enabled")) {
 		callback(RETRO_ENVIRONMENT_SET_CONTENT_INFO_OVERRIDE, (void*) mapped);
 	}
 }
@@ -913,7 +913,7 @@ static bool displaySize(unsigned* width, unsigned* height) {
 // Screen Size for Fit Screen: the frontend's, else the display's own (else 1280x720), one listed, or
 // Custom's, set as hundreds, tens and even ones so any size can be picked from short lists.
 static void readScreenSize(unsigned* width, unsigned* height) {
-	const char* const size = option("arq_gba_lcd_screen");
+	const char* const size = optionValue(environment, "arq_gba_lcd_screen");
 	unsigned w = 1280, h = 720;
 	if ((!size || !strcmp(size, "auto")) && libretroLcdScreenWidth && libretroLcdScreenHeight) {
 		w = libretroLcdScreenWidth;
@@ -921,8 +921,8 @@ static void readScreenSize(unsigned* width, unsigned* height) {
 	} else if (!size || !strcmp(size, "auto")) {
 		displaySize(&w, &h);
 	} else if (!strcmp(size, "custom")) {
-		const char* const width[3] = { option("arq_gba_lcd_width_hundreds"), option("arq_gba_lcd_width_tens"), option("arq_gba_lcd_width_ones") };
-		const char* const height[3] = { option("arq_gba_lcd_height_hundreds"), option("arq_gba_lcd_height_tens"), option("arq_gba_lcd_height_ones") };
+		const char* const width[3] = { optionValue(environment, "arq_gba_lcd_width_hundreds"), optionValue(environment, "arq_gba_lcd_width_tens"), optionValue(environment, "arq_gba_lcd_width_ones") };
+		const char* const height[3] = { optionValue(environment, "arq_gba_lcd_height_hundreds"), optionValue(environment, "arq_gba_lcd_height_tens"), optionValue(environment, "arq_gba_lcd_height_ones") };
 		w = (width[0] ? (unsigned) atoi(width[0]) : 12) * 100 + (width[1] ? (unsigned) atoi(width[1]) : 80) + (width[2] ? (unsigned) atoi(width[2]) : 0);
 		h = (height[0] ? (unsigned) atoi(height[0]) : 7) * 100 + (height[1] ? (unsigned) atoi(height[1]) : 20) + (height[2] ? (unsigned) atoi(height[2]) : 0);
 	} else {
@@ -967,11 +967,11 @@ static void hookLayers(void) {
 }
 
 static void readOptions(void) {
-	replaySwitch = !optionIs("arq_gba_action_replay_switch", "off");
+	replaySwitch = !optionIs(environment, "arq_gba_action_replay_switch", "off");
 	applyGenieCodes();
 	// In netplay the button only comes from the controller, which every device sees alike; the menu's
 	// options are each device's own.
-	bool const hold = optionIs("arq_gba_action_replay_hold", "on");
+	bool const hold = optionIs(environment, "arq_gba_action_replay_hold", "on");
 	if (hold != replayHoldOption) {
 		replayHoldOption = hold;
 		if (!netplaySeen) {
@@ -980,9 +980,9 @@ static void readOptions(void) {
 	}
 	// In netplay what the stick clicks and combos do is the host's, which its states bring (see
 	// retro_unserialize); this device's options wait until a game is loaded again.
-	bool const toggles = !optionIs("arq_gba_action_replay_press_mode", "hold");
-	unsigned const button = optionIs("arq_gba_action_replay_button", "off")  ? REPLAY_BUTTON_OFF
-	                        : optionIs("arq_gba_action_replay_button", "l3") ? RETRO_DEVICE_ID_JOYPAD_L3
+	bool const toggles = !optionIs(environment, "arq_gba_action_replay_press_mode", "hold");
+	unsigned const button = optionIs(environment, "arq_gba_action_replay_button", "off")  ? REPLAY_BUTTON_OFF
+	                        : optionIs(environment, "arq_gba_action_replay_button", "l3") ? RETRO_DEVICE_ID_JOYPAD_L3
 	                                                                        : RETRO_DEVICE_ID_JOYPAD_R3;
 	if (!netplaySeen) {
 		replayToggles = toggles;
@@ -995,58 +995,58 @@ static void readOptions(void) {
 	}
 	// Auto: On where there is a core to spare.
 	enum { THREADED_AUTO = -1 };
-	static const struct Choice threadedChoices[] = {
+	static const struct OptionChoice threadedChoices[] = {
 		{ "auto", THREADED_AUTO }, { "disabled", THREADED_OFF }, { "enabled", THREADED_ON }, { "one frame late", THREADED_LATE }
 	};
-	static const struct Choice modelChoices[] = {
+	static const struct OptionChoice modelChoices[] = {
 		{ "Game Boy", LIBRETRO_GB_DMG },
 		{ "Game Boy Pocket", LIBRETRO_GB_MGB },
 		{ "Game Boy Color", LIBRETRO_GB_CGB },
 		{ "Game Boy Advance", LIBRETRO_GB_AGB },
 	};
-	static const struct Choice bootChoices[] = { { "disabled", LIBRETRO_GB_BOOT_OFF }, { "open-source", LIBRETRO_GB_BOOT_ARQ_GBA } };
-	static const struct Choice audioFilterChoices[] = {
+	static const struct OptionChoice bootChoices[] = { { "disabled", LIBRETRO_GB_BOOT_OFF }, { "open-source", LIBRETRO_GB_BOOT_ARQ_GBA } };
+	static const struct OptionChoice audioFilterChoices[] = {
 		{ "accurate", LIBRETRO_GB_FILTER_ACCURATE }, { "offset", LIBRETRO_GB_FILTER_OFFSET }, { "disabled", LIBRETRO_GB_FILTER_OFF },
 	};
 	// Before the measured screens, "original" and "pocket" were brighter greens; they get the measured ones.
-	static const struct Choice shadeChoices[] = {
+	static const struct OptionChoice shadeChoices[] = {
 		{ "grayscale", 0 }, { "measured", 1 }, { "original", 1 }, { "pocket measured", 2 }, { "pocket", 2 }, { "light", 3 },
 	};
-	static const struct Choice screensChoices[] = {
+	static const struct OptionChoice screensChoices[] = {
 		{ "top and bottom", SCREENS_STACKED },
 		{ "player 1", SCREENS_ONE },
 		{ "player 2", SCREENS_ONE + 1 },
 		{ "player 3", SCREENS_ONE + 2 },
 		{ "player 4", SCREENS_ONE + 3 },
 	};
-	static const struct Choice restartChoices[] = {
+	static const struct OptionChoice restartChoices[] = {
 		{ "l r a b", RESTART_L_R_A_B },
 		{ "l3 r3", RESTART_STICKS },
 		{ "select start a b", RESTART_SELECT_START_A_B },
 		{ "off", RESTART_OFF },
 	};
-	bool const stickDpad = optionIs("arq_gba_left_stick_dpad", "enabled");
+	bool const stickDpad = optionIs(environment, "arq_gba_left_stick_dpad", "enabled");
 	if (stickDpad != leftStickDpad) {
 		leftStickDpad = stickDpad;
 		if (gba || gameBoy) {
 			showButtons();
 		}
 	}
-	static const struct Choice tiltChoices[] = { { "right stick", TILT_RIGHT_STICK }, { "d-pad", TILT_DPAD }, { "device", TILT_DEVICE } };
+	static const struct OptionChoice tiltChoices[] = { { "right stick", TILT_RIGHT_STICK }, { "d-pad", TILT_DPAD }, { "device", TILT_DEVICE } };
 
-	skipBios = optionIs("arq_gba_skip_bios", "enabled");
-	const char* clock = option("arq_gba_cpu_clock");
+	skipBios = optionIs(environment, "arq_gba_skip_bios", "enabled");
+	const char* clock = optionValue(environment, "arq_gba_cpu_clock");
 	int percent = clock ? atoi(clock) : 100;
 	// In netplay, the host's, which its states bring (see retro_unserialize)
 	if (!netplaySeen) {
 		cpuOverclock = percent >= 25 && percent <= 400 && percent % 25 == 0 ? percent / 25 - 4 : 0;
-		stockDuringBoot = !optionIs("arq_gba_cpu_clock_boot", "clock");
+		stockDuringBoot = !optionIs(environment, "arq_gba_cpu_clock_boot", "clock");
 	}
-	const char* address = option("arq_gba_gamecube_address");
+	const char* address = optionValue(environment, "arq_gba_gamecube_address");
 	dolphinSetHost(gamecubeWanted() && !gameBoy ? (address ? address : "auto") : NULL);
-	static const struct Choice hdChoices[] = { { "2", 2 }, { "3", 3 }, { "4", 4 }, { "5", 5 }, { "6", 6 }, { "7", 7 }, { "8", 8 } };
-	hdChosen = optionChoice("arq_gba_hd_affine", hdChoices, COUNT(hdChoices), 1);
-	int threaded = optionChoice("arq_gba_threaded_video", threadedChoices, COUNT(threadedChoices), THREADED_OFF);
+	static const struct OptionChoice hdChoices[] = { { "2", 2 }, { "3", 3 }, { "4", 4 }, { "5", 5 }, { "6", 6 }, { "7", 7 }, { "8", 8 } };
+	hdChosen = optionChoice(environment, "arq_gba_hd_affine", hdChoices, COUNT(hdChoices), 1);
+	int threaded = optionChoice(environment, "arq_gba_threaded_video", threadedChoices, COUNT(threadedChoices), THREADED_OFF);
 	if (threaded == THREADED_AUTO) {
 		static long cores;
 		if (!cores) {
@@ -1058,8 +1058,8 @@ static void readOptions(void) {
 	// are drawn on this thread.
 	threaded = gbaTogether || hdChosen > 1 ? THREADED_OFF : threaded;
 	// Linked consoles and HD Affine Backgrounds draw each line here as it comes.
-	bool const batched = !threaded && !gbaTogether && hdChosen < 2 && optionIs("arq_gba_batched_drawing", "enabled");
-	int const threads = optionIs("arq_gba_video_threads", "2") ? 2 : 1;
+	bool const batched = !threaded && !gbaTogether && hdChosen < 2 && optionIs(environment, "arq_gba_batched_drawing", "enabled");
+	int const threads = optionIs(environment, "arq_gba_video_threads", "2") ? 2 : 1;
 	if (gba && (threaded != threadedVideo || batched != batchedVideo || (threaded && threads != videoThreads))) {
 		renderThreadStop(gba);
 		unhookLayers();
@@ -1070,7 +1070,7 @@ static void readOptions(void) {
 	threadedVideo = threaded;
 	batchedVideo = batched;
 	// The same goes for a sound thread, which serves one console.
-	bool const audioThread = !gbaTogether && optionIs("arq_gba_threaded_audio", "enabled");
+	bool const audioThread = !gbaTogether && optionIs(environment, "arq_gba_threaded_audio", "enabled");
 	if (gba && audioThread != threadedAudio) {
 		if (audioThread) {
 			audioThreadStart(gba);
@@ -1080,16 +1080,16 @@ static void readOptions(void) {
 	}
 	threadedAudio = audioThread;
 	videoThreads = threads;
-	colorCorrection = optionIs("arq_gba_color_correction", "enabled") && buildCorrectedColors();
+	colorCorrection = optionIs(environment, "arq_gba_color_correction", "enabled") && buildCorrectedColors();
 	// LCD Effects off leaves each effect's setting as it is, and off.
-	bool const effects = optionIs("arq_gba_lcd_effects", "enabled");
-	static const struct Choice ghostingChoices[] = { { "25", 1 }, { "half", 2 }, { "75", 3 }, { "enabled", 4 } };
-	ghosting = effects ? optionChoice("arq_gba_lcd_ghosting", ghostingChoices, COUNT(ghostingChoices), 0) : 0;
-	static const struct Choice gridChoices[] = {
+	bool const effects = optionIs(environment, "arq_gba_lcd_effects", "enabled");
+	static const struct OptionChoice ghostingChoices[] = { { "25", 1 }, { "half", 2 }, { "75", 3 }, { "enabled", 4 } };
+	ghosting = effects ? optionChoice(environment, "arq_gba_lcd_ghosting", ghostingChoices, COUNT(ghostingChoices), 0) : 0;
+	static const struct OptionChoice gridChoices[] = {
 		{ "2", 4 }, { "2.5", 5 }, { "3", 6 }, { "3.5", 7 }, { "4", 8 }, { "4.5", 9 }, { "5", 10 }, { "5.5", 11 }, { "6", 12 }, { "6.5", 13 }, { "7", 14 }, { "7.5", 15 }, { "8", 16 },
 	};
-	int const grid = effects ? optionChoice("arq_gba_lcd_grid", gridChoices, COUNT(gridChoices), 2) : 2;
-	bool const fitting = effects && optionIs("arq_gba_lcd_grid", "fit");
+	int const grid = effects ? optionChoice(environment, "arq_gba_lcd_grid", gridChoices, COUNT(gridChoices), 2) : 2;
+	bool const fitting = effects && optionIs(environment, "arq_gba_lcd_grid", "fit");
 	unsigned fitWidth = fitChosenWidth, fitHeight = fitChosenHeight;
 	if (fitting) {
 		readScreenSize(&fitWidth, &fitHeight);
@@ -1102,43 +1102,43 @@ static void readOptions(void) {
 		pickLcdScale();
 		gridAnnounce = true;
 	}
-	static const struct Choice wayChoices[] = {
+	static const struct OptionChoice wayChoices[] = {
 		{ "up", 1 }, { "up right", 2 }, { "right", 3 }, { "down right", 4 }, { "down", 5 }, { "down left", 6 }, { "left", 7 }, { "up left", 8 },
 	};
-	gridWay = optionChoice("arq_gba_lcd_shadow", wayChoices, COUNT(wayChoices), 0);
-	gridGaps = optionIs("arq_gba_lcd_gaps", "enabled");
+	gridWay = optionChoice(environment, "arq_gba_lcd_shadow", wayChoices, COUNT(wayChoices), 0);
+	gridGaps = optionIs(environment, "arq_gba_lcd_gaps", "enabled");
 	// "0.5" to "2.5", read in halves so the locale's decimal point doesn't matter.
-	const char* const distance = option("arq_gba_lcd_shadow_distance");
+	const char* const distance = optionValue(environment, "arq_gba_lcd_shadow_distance");
 	const char* const point = distance ? strchr(distance, '.') : NULL;
 	int const halves = distance ? atoi(distance) * 2 + (point && point[1] == '5') : 3;
 	libretroLcdShadowDistance = (halves >= 1 && halves <= 5 ? halves : 3) / 2.0f;
-	const char* const subpixels = option("arq_gba_lcd_subpixels");
+	const char* const subpixels = optionValue(environment, "arq_gba_lcd_subpixels");
 	libretroLcdSubpixelMix = subpixels ? fminf(fmaxf(atoi(subpixels) / 100.0f, 0), 1) : 0;
-	static const struct Choice threadChoices[] = { { "1", 1 }, { "2", 2 }, { "3", 3 }, { "4", 4 } };
-	lcdThreads = optionChoice("arq_gba_lcd_threads", threadChoices, COUNT(threadChoices), 0);
+	static const struct OptionChoice threadChoices[] = { { "1", 1 }, { "2", 2 }, { "3", 3 }, { "4", 4 } };
+	lcdThreads = optionChoice(environment, "arq_gba_lcd_threads", threadChoices, COUNT(threadChoices), 0);
 	readFrameSkip();
-	static const struct Choice outputChoices[] = {
+	static const struct OptionChoice outputChoices[] = {
 		{ "speaker", LIBRETRO_ADVANCE_SPEAKER }, { "headphones", LIBRETRO_ADVANCE_HEADPHONES }, { "disabled", LIBRETRO_ADVANCE_OFF },
 	};
-	advanceOutput = optionChoice("arq_gba_gba_audio_output", outputChoices, COUNT(outputChoices), LIBRETRO_ADVANCE_SPEAKER);
+	advanceOutput = optionChoice(environment, "arq_gba_gba_audio_output", outputChoices, COUNT(outputChoices), LIBRETRO_ADVANCE_SPEAKER);
 	// The bit depth shapes the mixer's samples, which states hold: in netplay every player has the
 	// console's, so their states match
 	audioPwmDepth = advanceOutput != LIBRETRO_ADVANCE_OFF || netplaySeen;
 	advanceCharge = advanceOutput == LIBRETRO_ADVANCE_OFF ? 0 :
 	                (int32_t) lround(exp(-1.0 / (ADVANCE_OUTPUT_OHMS(advanceOutput) * ADVANCE_OUTPUT_FARADS * AUDIO_RATE)) * 0x10000);
 	libretroGbSetAdvanceOutput(advanceOutput);
-	const char* const filter = option("arq_gba_low_pass_filter");
+	const char* const filter = optionValue(environment, "arq_gba_low_pass_filter");
 	lowPass = filter ? atoi(filter) * 0x10000 / 100 : 0;
-	gbModel = optionChoice("arq_gba_gb_model", modelChoices, COUNT(modelChoices), LIBRETRO_GB_AUTO);
-	libretroGbSetBootRom(optionChoice("arq_gba_gb_boot_rom", bootChoices, COUNT(bootChoices), LIBRETRO_GB_BOOT_NINTENDO));
-	libretroGbSetAudioFilter(optionChoice("arq_gba_gb_audio_filter", audioFilterChoices, COUNT(audioFilterChoices), LIBRETRO_GB_FILTER_ACCURATE));
-	int const shades = optionChoice("arq_gba_gb_screen", shadeChoices, COUNT(shadeChoices), 0);
+	gbModel = optionChoice(environment, "arq_gba_gb_model", modelChoices, COUNT(modelChoices), LIBRETRO_GB_AUTO);
+	libretroGbSetBootRom(optionChoice(environment, "arq_gba_gb_boot_rom", bootChoices, COUNT(bootChoices), LIBRETRO_GB_BOOT_NINTENDO));
+	libretroGbSetAudioFilter(optionChoice(environment, "arq_gba_gb_audio_filter", audioFilterChoices, COUNT(audioFilterChoices), LIBRETRO_GB_FILTER_ACCURATE));
+	int const shades = optionChoice(environment, "arq_gba_gb_screen", shadeChoices, COUNT(shadeChoices), 0);
 	gbShades = shades;
-	const char* const contrast = option("arq_gba_gb_contrast");
+	const char* const contrast = optionValue(environment, "arq_gba_gb_contrast");
 	gbContrast = contrast ? atoi(contrast) : 0;
-	gbColorCorrection = optionIs("arq_gba_gb_color_correction", "enabled");
-	gbColorPanel = optionIs("arq_gba_gb_advance_panel", "color");
-	interleaved = effects && optionIs("arq_gba_lcd_interleave", "enabled");
+	gbColorCorrection = optionIs(environment, "arq_gba_gb_color_correction", "enabled");
+	gbColorPanel = optionIs(environment, "arq_gba_gb_advance_panel", "color");
+	interleaved = effects && optionIs(environment, "arq_gba_lcd_interleave", "enabled");
 	for (int i = gameBoy ? playersHere - 1 : 0; i >= 0; --i) {
 		libretroGbSelect(i);
 		libretroGbSetContrast(gbContrast);
@@ -1149,23 +1149,23 @@ static void readOptions(void) {
 		}
 	}
 	// Layer Selection and Channel Selection: only what's drawn and heard changes
-	bool const layers = optionIs("arq_gba_layer_selection", "enabled");
-	bool const channels = optionIs("arq_gba_channel_selection", "enabled");
+	bool const layers = optionIs(environment, "arq_gba_layer_selection", "enabled");
+	bool const channels = optionIs(environment, "arq_gba_channel_selection", "enabled");
 	static const char* const gbaLayers[] = { "arq_gba_layer_bg0", "arq_gba_layer_bg1", "arq_gba_layer_bg2", "arq_gba_layer_bg3",
 	                                         "arq_gba_layer_sprites" };
 	uint8_t hidden = 0;
 	for (int i = 0; layers && i < (int) COUNT(gbaLayers); ++i) {
-		hidden |= optionIs(gbaLayers[i], "hidden") << i;
+		hidden |= optionIs(environment, gbaLayers[i], "hidden") << i;
 	}
 	unsigned const gbShown = !layers ? 7u :
-		(optionIs("arq_gba_layer_gb_background", "hidden") ? 0u : 1u) | (optionIs("arq_gba_layer_sprites", "hidden") ? 0u : 2u) |
-		(optionIs("arq_gba_layer_gb_window", "hidden") ? 0u : 4u);
+		(optionIs(environment, "arq_gba_layer_gb_background", "hidden") ? 0u : 1u) | (optionIs(environment, "arq_gba_layer_sprites", "hidden") ? 0u : 2u) |
+		(optionIs(environment, "arq_gba_layer_gb_window", "hidden") ? 0u : 4u);
 	libretroGbSetLayersShown(gbShown);
 	static const char* const tones[] = { "arq_gba_channel_pulse1", "arq_gba_channel_pulse2", "arq_gba_channel_wave", "arq_gba_channel_noise",
 	                                     "arq_gba_channel_direct_a", "arq_gba_channel_direct_b" };
 	unsigned muted = 0;
 	for (int i = 0; channels && i < (int) COUNT(tones); ++i) {
-		muted |= (unsigned) optionIs(tones[i], "disabled") << i;
+		muted |= (unsigned) optionIs(environment, tones[i], "disabled") << i;
 	}
 	audioSetMuted(muted);
 	libretroGbSetMutedChannels(muted & 0xF);
@@ -1174,8 +1174,8 @@ static void readOptions(void) {
 		layersWanted = hidden;
 		hookLayers();
 	}
-	libretroGbSetPrinter(optionIs("arq_gba_link_mode", "off") && optionIs("arq_gba_gb_printer", "on"), printoutPage);
-	int const chosenScreens = optionChoice("arq_gba_link_screens", screensChoices, COUNT(screensChoices), SCREENS_SIDE);
+	libretroGbSetPrinter(optionIs(environment, "arq_gba_link_mode", "off") && optionIs(environment, "arq_gba_gb_printer", "on"), printoutPage);
+	int const chosenScreens = optionChoice(environment, "arq_gba_link_screens", screensChoices, COUNT(screensChoices), SCREENS_SIDE);
 	// R2 (and L2 in netplay) changes the screens too; the option wins only when it changes.
 	if (chosenScreens != screensOption) {
 		screensOption = screens = chosenScreens;
@@ -1183,7 +1183,7 @@ static void readOptions(void) {
 			announceGeometry();
 		}
 	}
-	static const struct Choice switchChoices[] = {
+	static const struct OptionChoice switchChoices[] = {
 		{ "l r a b", SWITCH_L_R_A_B },
 		{ "l3 r3", SWITCH_L3_R3 },
 		{ "start l2 r2", SWITCH_START_L2_R2 },
@@ -1191,35 +1191,35 @@ static void readOptions(void) {
 		{ "start r3", SWITCH_START_R3 },
 		{ "off", SWITCH_OFF },
 	};
-	switchController = optionChoice("arq_gba_switch_controller", switchChoices, COUNT(switchChoices), SWITCH_START_L2_R2);
-	static const struct Choice sharedChoices[] = {
+	switchController = optionChoice(environment, "arq_gba_switch_controller", switchChoices, COUNT(switchChoices), SWITCH_START_L2_R2);
+	static const struct OptionChoice sharedChoices[] = {
 		{ "everyone", SHARED_EVERYONE },
 		{ "pass around", SHARED_PASS },
 	};
 	// Only with Link Mode off: the link modes give each player a console.
-	const char* const link = option("arq_gba_link_mode");
+	const char* const link = optionValue(environment, "arq_gba_link_mode");
 	oneConsole = !link || !strcmp(link, "off");
-	sharedControls = oneConsole ? optionChoice("arq_gba_shared_controls", sharedChoices, COUNT(sharedChoices), SHARED_OFF) : SHARED_OFF;
-	const char* const follows = option("arq_gba_r2_follows");
+	sharedControls = oneConsole ? optionChoice(environment, "arq_gba_shared_controls", sharedChoices, COUNT(sharedChoices), SHARED_OFF) : SHARED_OFF;
+	const char* const follows = optionValue(environment, "arq_gba_r2_follows");
 	r2Follows = follows && *follows >= '1' && *follows <= '4' ? *follows - '1' : -1;
-	playerNumbers = optionIs("arq_gba_player_numbers", "enabled");
-	bool const fastForward = !optionIs("arq_gba_link_l2", "previous screens");
+	playerNumbers = optionIs(environment, "arq_gba_player_numbers", "enabled");
+	bool const fastForward = !optionIs(environment, "arq_gba_link_l2", "previous screens");
 	if (fastForward != l2FastForward) {
 		l2FastForward = fastForward;
 		if (togetherRunning()) {
 			showButtons();
 		}
 	}
-	bool const cropped = !optionIs("arq_gba_gb_advance_border", "shown");
+	bool const cropped = !optionIs(environment, "arq_gba_gb_advance_border", "shown");
 	if (cropped != gbCropped) {
 		gbCropped = cropped;
 		if (gameBoy && gbOnAdvance) {
 			announceGeometry();
 		}
 	}
-	bool const turbo = optionIs("arq_gba_l2_r2", "turbo");
-	bool const toggle = optionIs("arq_gba_l2_r2", "toggle");
-	bool const off = optionIs("arq_gba_l2_r2", "off");
+	bool const turbo = optionIs(environment, "arq_gba_l2_r2", "turbo");
+	bool const toggle = optionIs(environment, "arq_gba_l2_r2", "toggle");
+	bool const off = optionIs(environment, "arq_gba_l2_r2", "off");
 	if (toggle != triggersToggle || off != triggersOff) {
 		triggersToggle = toggle;
 		triggersOff = off;
@@ -1231,9 +1231,9 @@ static void readOptions(void) {
 			showButtons();
 		}
 	}
-	static const struct Choice l3Choices[] = { { "fast forward", L3_FAST_FORWARD }, { "soft reset", L3_SOFT_RESET }, { "off", L3_OFF } };
-	int const l3 = optionChoice("arq_gba_l3_button", l3Choices, COUNT(l3Choices), L3_FAST_FORWARD);
-	int const restart = optionChoice("arq_gba_restart_buttons", restartChoices, COUNT(restartChoices), RESTART_L_R_START);
+	static const struct OptionChoice l3Choices[] = { { "fast forward", L3_FAST_FORWARD }, { "soft reset", L3_SOFT_RESET }, { "off", L3_OFF } };
+	int const l3 = optionChoice(environment, "arq_gba_l3_button", l3Choices, COUNT(l3Choices), L3_FAST_FORWARD);
+	int const restart = optionChoice(environment, "arq_gba_restart_buttons", restartChoices, COUNT(restartChoices), RESTART_L_R_START);
 	// In netplay, the host's (see retro_unserialize)
 	if (!netplaySeen && (turbo != turboOnTriggers || l3 != l3Button || restart != restartButtons)) {
 		turboOnTriggers = turbo;
@@ -1244,21 +1244,21 @@ static void readOptions(void) {
 		}
 	}
 	if (!netplaySeen) {
-		const char* const period = option("arq_gba_turbo_period");
+		const char* const period = optionValue(environment, "arq_gba_turbo_period");
 		turboPeriod = clampInt(period ? atoi(period) : TURBO_FEWEST, TURBO_FEWEST, TURBO_MOST);
 		turboPulse = clampInt(turboPeriod / 2, 2, 15);
 	}
-	linkSetGbExact(optionIs("arq_gba_gb_link_timing", "exact"));
-	static const struct Choice rotationChoices[] = { { "90", 1 }, { "180", 2 }, { "270", 3 } };
-	motionRotation = optionChoice("arq_gba_motion_rotation", rotationChoices, COUNT(rotationChoices), 0);
-	int const tilt = optionChoice("arq_gba_gb_tilt", tiltChoices, COUNT(tiltChoices), TILT_LEFT_STICK);
+	linkSetGbExact(optionIs(environment, "arq_gba_gb_link_timing", "exact"));
+	static const struct OptionChoice rotationChoices[] = { { "90", 1 }, { "180", 2 }, { "270", 3 } };
+	motionRotation = optionChoice(environment, "arq_gba_motion_rotation", rotationChoices, COUNT(rotationChoices), 0);
+	int const tilt = optionChoice(environment, "arq_gba_gb_tilt", tiltChoices, COUNT(tiltChoices), TILT_LEFT_STICK);
 	if (tilt != tiltControl) {
 		tiltControl = tilt;
 		if (gba || gameBoy) {
 			showButtons();
 		}
 	}
-	const char* const value = option("arq_gba_solar_sensor");
+	const char* const value = optionValue(environment, "arq_gba_solar_sensor");
 	if (value) {
 		solarLevel = atoi(value);
 	}
@@ -1315,7 +1315,7 @@ static bool offered(const char* value) {
 // Whether the other consoles are to start with no cartridge, waiting for player 1's game to send
 // itself over the cable.
 static bool bareWanted(void) {
-	const char* value = option("arq_gba_player2_game");
+	const char* value = optionValue(environment, "arq_gba_player2_game");
 	return !pairFile && !gameBoy && value && !strcmp(value, "none");
 }
 
@@ -1330,7 +1330,7 @@ static void recallSecondChoice(void) {
 }
 
 static void rememberSecondChoice(void) {
-	const char* value = option("arq_gba_player2_game");
+	const char* value = optionValue(environment, "arq_gba_player2_game");
 	if (*firstPath && offered(value)) {
 		char memory[PATH_SIZE];
 		secondMemoryFile(memory, sizeof(memory));
@@ -1340,7 +1340,7 @@ static void rememberSecondChoice(void) {
 
 // The game chosen for player 2, or NULL for the same game.
 static const char* chosenSecond(void) {
-	const char* value = pairFile ? NULL : option("arq_gba_player2_game");
+	const char* value = pairFile ? NULL : optionValue(environment, "arq_gba_player2_game");
 	for (size_t i = 0; value && i < secondCount; ++i) {
 		if (!strcmp(value, secondGames[i].path)) {
 			return secondGames[i].path;
@@ -1362,7 +1362,7 @@ static bool loadBios(struct GBA* machine) {
 	const char* directory = NULL;
 	uint8_t bios[SIZE_BIOS];
 	bool read = false;
-	if (!optionIs("arq_gba_bios", "open-source") && environment(RETRO_ENVIRONMENT_GET_SYSTEM_DIRECTORY, &directory) && directory) {
+	if (!optionIs(environment, "arq_gba_bios", "open-source") && environment(RETRO_ENVIRONMENT_GET_SYSTEM_DIRECTORY, &directory) && directory) {
 		char path[PATH_SIZE];
 		snprintf(path, sizeof(path), "%s/gba_bios.bin", directory);
 		FILE* f = fopen(path, "rb");
@@ -1401,7 +1401,7 @@ static void resetAdvance(struct GBA* machine) {
 // The CPU Clock, and CPU Emulation with it.
 static void applyCpuClock(bool loaded) {
 	libretroGbSetCpuClock(4 + clockNow(), loaded);
-	bool const interpreter = optionIs("arq_gba_cpu_core", "interpreter");
+	bool const interpreter = optionIs(environment, "arq_gba_cpu_core", "interpreter");
 	for (int i = 0; !gameBoy && i < playersHere; ++i) {
 		gbaSetOverclock(gbas[i], clockNow());
 		gbaSetInterpreter(gbas[i], interpreter);
@@ -1433,7 +1433,7 @@ static void* readPatched(const char* path, size_t* size);
 // With Low Memory, the frontend leaves the game to the core, which maps it from its file unless it
 // has a patch to apply.
 static bool loadCartridge(struct GBA* machine, const struct retro_game_info* game) {
-	bool const fastSaves = optionIs("arq_gba_fast_flash_saves", "enabled");
+	bool const fastSaves = optionIs(environment, "arq_gba_fast_flash_saves", "enabled");
 	if (game->data) {
 		bool const loaded = gbaLoadRom(machine, game->data, game->size);
 		if (loaded && fastSaves) {
@@ -1526,7 +1526,7 @@ static void stopOtherGameBoys(void) {
 // Plugs the GBA Link Port option's choice into each console: the Wireless Adapter, or the cable
 // between the consoles here.
 static void attachPorts(void) {
-	const char* value = option("arq_gba_link_port");
+	const char* value = optionValue(environment, "arq_gba_link_port");
 	bool wireless = value && !strcmp(value, "wireless") && (togetherWanted() || separateWanted());
 	linkSetWireless(wireless && !gbaTogether);
 	for (int i = 0; i < MAX_PLAYERS; ++i) {
@@ -1869,12 +1869,12 @@ static void RETRO_CALLCONV keyboardEvent(bool down, unsigned keycode, uint32_t c
 // The Mega Duck laptop's options, for the game about to load: Auto puts the laptop on for its system
 // ROM and cartridges (.md0)
 static bool readMegaDuckOptions(int kind, bool forceOn) {
-	const char* const laptop = option("arq_gba_megaduck_laptop");
+	const char* const laptop = optionValue(environment, "arq_gba_megaduck_laptop");
 	bool const on = forceOn || (laptop && !strcmp(laptop, "enabled") ? true : laptop && !strcmp(laptop, "disabled") ? false : kind == 2);
-	static const struct Choice printerChoices[] = { { "none", 0 }, { "one pass", 1 }, { "two pass", 2 } };
-	static const struct Choice speechChoices[] = { { "spanish", 0 }, { "german", 1 } };
-	libretroGbSetMegaDuckLaptop(on, optionChoice("arq_gba_megaduck_printer", printerChoices, COUNT(printerChoices), 2),
-	                            optionChoice("arq_gba_megaduck_speech", speechChoices, COUNT(speechChoices), 0));
+	static const struct OptionChoice printerChoices[] = { { "none", 0 }, { "one pass", 1 }, { "two pass", 2 } };
+	static const struct OptionChoice speechChoices[] = { { "spanish", 0 }, { "german", 1 } };
+	libretroGbSetMegaDuckLaptop(on, optionChoice(environment, "arq_gba_megaduck_printer", printerChoices, COUNT(printerChoices), 2),
+	                            optionChoice(environment, "arq_gba_megaduck_speech", speechChoices, COUNT(speechChoices), 0));
 	if (on) {
 		struct retro_keyboard_callback keyboard = { keyboardEvent };
 		environment(RETRO_ENVIRONMENT_SET_KEYBOARD_CALLBACK, &keyboard);
@@ -1897,7 +1897,7 @@ static void slotMemoryFile(char* out, size_t outSize) {
 }
 
 static const char* chosenSlot(void) {
-	const char* value = option("arq_gba_megaduck_slot");
+	const char* value = optionValue(environment, "arq_gba_megaduck_slot");
 	for (size_t i = 0; value && i < slotCount; ++i) {
 		if (!strcmp(value, slotGames[i].path)) {
 			return slotGames[i].path;
@@ -1935,7 +1935,7 @@ static void offerSlotGames(const char* path) {
 }
 
 static void rememberSlotChoice(void) {
-	const char* value = option("arq_gba_megaduck_slot");
+	const char* value = optionValue(environment, "arq_gba_megaduck_slot");
 	if (*slotFirst && value && (!strcmp(value, "none") || chosenSlot())) {
 		char memory[PATH_SIZE];
 		slotMemoryFile(memory, sizeof(memory));
@@ -1977,7 +1977,7 @@ static bool replayRecent;
 static char replayRecentLabel[300];
 
 static const char* chosenReplayGame(void) {
-	const char* value = option("arq_gba_action_replay_game");
+	const char* value = optionValue(environment, "arq_gba_action_replay_game");
 	if (value && !strcmp(value, "recent")) {
 		return replayRecent && replayCount ? replayGames[0].path : NULL;
 	}
@@ -2123,7 +2123,7 @@ size_t genieCheatCount(void) {
 static const char* genieChosen(int slot) {
 	char key[32];
 	snprintf(key, sizeof(key), "arq_gba_game_genie_code_%d", slot + 1);
-	const char* const value = option(key);
+	const char* const value = optionValue(environment, key);
 	for (size_t i = 0; value && i < genieCount; ++i) {
 		if (!strcmp(value, genieCheats[i].code)) {
 			return genieCheats[i].code;
@@ -3106,7 +3106,7 @@ static void clearCheats(bool keep) {
 
 static void readCheatRestore(bool act) {
 	// Copied, as setting it back to Off can free the frontend's copy
-	const char* const set = option("arq_gba_cheat_restore");
+	const char* const set = optionValue(environment, "arq_gba_cheat_restore");
 	char value[16];
 	snprintf(value, sizeof(value), "%s", set ? set : "off");
 	if (strcmp(value, "off")) {
@@ -3123,7 +3123,7 @@ static void readCheatRestore(bool act) {
 }
 
 static void readCheatImport(bool act) {
-	if (optionIs("arq_gba_cheat_import", "import")) {
+	if (optionIs(environment, "arq_gba_cheat_import", "import")) {
 		struct retro_variable off = { "arq_gba_cheat_import", "off" };
 		environment(RETRO_ENVIRONMENT_SET_VARIABLE, &off);
 		if (act && cheatImportOn() && !netplaySeen) {
@@ -3138,7 +3138,7 @@ static void writeReplayFlash(void);
 // when they changed.
 static void rememberReplayChoice(void) {
 	bool changed = false;
-	const char* value = option("arq_gba_action_replay_game");
+	const char* value = optionValue(environment, "arq_gba_action_replay_game");
 	const char* const chosen = chosenReplayGame();
 	if (*replayFirst && value && (!strcmp(value, "none") || chosen)) {
 		const char* const name = chosen ? fileName(chosen) : "";
@@ -3538,7 +3538,7 @@ static bool cartridgeOut;
 static bool cartridgeSaveUnread;
 
 static bool applyCartridge(void) {
-	const char* value = option("arq_gba_link_cartridge");
+	const char* value = optionValue(environment, "arq_gba_link_cartridge");
 	bool const linked = separateWanted() || gamecubeWanted();
 	bool const out = noGame || (!gameBoy && linked && !actionReplayLoaded && value && !strcmp(value, "removed"));
 	if (out == cartridgeOut || !gba) {
@@ -4060,13 +4060,13 @@ static bool replayStick(unsigned button) {
 // Game Boy Advance ones have no menu: their button codes want the button held.)
 static void readReplayPress(bool act) {
 	// Hold Action Replay Button starts each game Off: a game left with it held could start stopped.
-	if (!act && optionIs("arq_gba_action_replay_hold", "on")) {
+	if (!act && optionIs(environment, "arq_gba_action_replay_hold", "on")) {
 		struct retro_variable off = { "arq_gba_action_replay_hold", "off" };
 		environment(RETRO_ENVIRONMENT_SET_VARIABLE, &off);
 		replayHoldOption = false;
 		controls.replayHold = 0;
 	}
-	if (optionIs("arq_gba_action_replay_press", "press")) {
+	if (optionIs(environment, "arq_gba_action_replay_press", "press")) {
 		struct retro_variable off = { "arq_gba_action_replay_press", "off" };
 		environment(RETRO_ENVIRONMENT_SET_VARIABLE, &off);
 		if (act && actionReplayLoaded && gameBoy && !netplaySeen) {
@@ -4333,9 +4333,9 @@ static void soundBufferStatus(bool active, unsigned occupancy, bool underrunLike
 static bool fastForwardSkip;
 
 static void readFrameSkip(void) {
-	static const struct Choice choices[] = { { "auto", -1 }, { "1", 1 }, { "2", 2 }, { "3", 3 } };
-	frameSkip = optionChoice("arq_gba_frame_skip", choices, COUNT(choices), 0);
-	fastForwardSkip = !optionIs("arq_gba_fast_forward_skip", "disabled");
+	static const struct OptionChoice choices[] = { { "auto", -1 }, { "1", 1 }, { "2", 2 }, { "3", 3 } };
+	frameSkip = optionChoice(environment, "arq_gba_frame_skip", choices, COUNT(choices), 0);
+	fastForwardSkip = !optionIs(environment, "arq_gba_fast_forward_skip", "disabled");
 	struct retro_audio_buffer_status_callback status = { frameSkip < 0 ? soundBufferStatus : NULL };
 	if (!environment(RETRO_ENVIRONMENT_SET_AUDIO_BUFFER_STATUS_CALLBACK, &status) || frameSkip >= 0) {
 		soundActive = false;

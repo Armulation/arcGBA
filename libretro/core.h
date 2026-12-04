@@ -12,6 +12,7 @@
 #include "gb.h"
 #include "gba.h"
 #include "libretro.h"
+#include "options.h"
 #include "games.h"
 #include "savefiles.h"
 
@@ -210,24 +211,16 @@ void checkSessionSave(void);
 void saveReceived(const char* game, const uint8_t* save, size_t size, const uint8_t* rtc, size_t rtcSize);
 
 // options.c: the options given to the frontend (NULL to an older frontend, which has plain
-// variables), and their values. optionChoice gives the number of the option's value among choices,
-// or fallback if it isn't one. The Wanted functions read Link Mode, Number of Players and GBA Link
-// Port. showOptions shows the options that do something for the game and Link Mode, and returns
+// variables); their values are read with Arqulators' options.h. The Wanted functions read Link Mode,
+// Number of Players and GBA Link Port. showOptions shows the options that do something for the game and Link Mode, and returns
 // whether that changed; setOptions gives the options again after a list of choices changed.
 extern struct retro_core_options_v2* coreOptions;
-struct Choice {
-	const char* value;
-	int number;
-};
-bool optionsGive(retro_environment_t callback);
+bool giveOptions(retro_environment_t callback);
 struct retro_core_option_v2_definition* optionDefinition(const char* key);
-const char* option(const char* key);
-bool optionIs(const char* key, const char* wanted);
 // Writes a whole file, the old one kept whole until the new one is (Safe Saves); false if it couldn't.
 bool writeWholeFile(const char* path, const void* data, size_t size);
 // Reads a whole file, to be freed; NULL if there is none, or it is empty.
 void* readWholeFile(const char* path, size_t* size);
-int optionChoice(const char* key, const struct Choice* choices, size_t count, int fallback);
 bool togetherWanted(void);
 bool separateWanted(void);
 bool gamecubeWanted(void);
