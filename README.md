@@ -831,7 +831,7 @@ The GameShark MX (USA) for the Game Boy Color is no cheat cartridge but InterAct
 
 ### Game Boy and Game Boy Color
 
-These run on arqGB (`src/gb/`), arqGBA's own Game Boy core, with SameBoy as its timing reference. It
+These run on arqGB (Arqulators' `gb/`, shared with arqSNES's Super Game Boy), arqGBA's own Game Boy core, with SameBoy as its timing reference. It
 has mappers for unlicensed cartridges too: Sachen,
 TAMA5, MBC6, MBC7, Vast Fame, and the BBD, Hitek, Sintax, Li Cheng, NT and Makon families.
 
@@ -1129,9 +1129,9 @@ Code taken from other projects, each under its own license (see License):
   reference the Game Boy side is tested against.
 - **Super Junior SameDuck** (bbbbbr, SameBoy's Expat license): the Mega Duck laptops' controller in
   `libretro/megaduck/megaduck_laptop*.c`, and its keyboard map.
-- **libretro** (MIT): `libretro/libretro.h`.
-- **RetroArch** (MIT, public domain): libretro-common and the LZMA SDK as RetroArch carries them, in
-  `libretro/deps/` (see its README), and rcheevos, in Arqulators' `deps/`.
+- **libretro** (MIT): `libretro.h`, in Arqulators' `libretro/`.
+- **RetroArch** (MIT, public domain): libretro-common and the LZMA SDK as RetroArch carries them, and
+  rcheevos, in Arqulators' `deps/` (see its README).
 - **stb_truetype** (Sean Barrett, public domain or MIT): the frontend's text, in Arqulators' `app/`.
 - **Inter** (The Inter Project Authors) and **Chakra Petch** (The Chakra Petch Project Authors),
   OFL-1.1: the frontend's fonts, in Arqulators' `app/fonts/`.
@@ -1162,15 +1162,12 @@ word.
 ## License
 
 Distributed under the GNU General Public License, version 2 or later (`LICENSE`), because arqGB
-(`src/gb/`) and Arqulators are. Each part keeps its own notice:
+(Arqulators' `gb/`) and Arqulators are. Each part keeps its own notice:
 
 | Part | License |
 | --- | --- |
-| `src/` other than `src/gb/`, `tests/`, the `libretro/` glue | Mozilla Public License 2.0 (`LICENSES/MPL-2.0.txt`); files that follow mGBA's code carry its copyright notice too |
-| `src/gb/` (arqGB) | GNU GPL, version 2 or later; the parts that follow SameBoy say so, under its Expat license (`LICENSES/SameBoy.txt`) |
-| `libretro/libretro.h` | MIT |
-| `libretro/deps/` | MIT and public domain, as each file states |
+| `src/`, `tests/`, the `libretro/` glue | Mozilla Public License 2.0 (`LICENSES/MPL-2.0.txt`); files that follow mGBA's code carry its copyright notice too |
 | `app/`, `app.cmake`, `shaders/`, `bios/`, `gbboot/` | Mozilla Public License 2.0 |
-| `arqulators/` | its own notices: GNU GPL, version 2 or later, with the fonts under the SIL Open Font License 1.1 and its `deps/` MIT and public domain |
+| `arqulators/` | its own notices: GNU GPL, version 2 or later, including arqGB (`gb/`, the parts that follow SameBoy under its Expat license, `LICENSES/SameBoy.txt`), with `libretro/libretro.h` MIT, the fonts under the SIL Open Font License 1.1 and its `deps/` under their own |
 | The Game Boy palettes (other than Grayscale) and color curves in `libretro/gb-arq_gb.c` | MIT, from SameBoy (Lior Halphon) |
 | `libretro/megaduck/megaduck_laptop*` | Expat, from Super Junior SameDuck (`libretro/megaduck/LICENSE`) |

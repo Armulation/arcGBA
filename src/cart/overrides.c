@@ -5,6 +5,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 #include "gba.h"
+#include "crc32.h"
 
 #include <string.h>
 
@@ -130,20 +131,9 @@ static const uint32_t pokemonTable[] = {
 };
 
 // CRC-32, for checking the header's logo and for the cartridges the list knows by checksum.
-static uint32_t crc32(const uint8_t* data, size_t size) {
-	uint32_t crc = ~0u;
-	for (size_t i = 0; i < size; ++i) {
-		crc ^= data[i];
-		for (int b = 0; b < 8; ++b) {
-			crc = (crc >> 1) ^ (0xEDB88320u & -(crc & 1));
-		}
-	}
-	return ~crc;
-}
-
 // The Nintendo logo in the header, which the BIOS checks before it starts a cartridge.
 bool overridesLogoValid(struct GBA* gba) {
-	return gba->rom && gba->romSize >= 0xA0 && crc32(&gba->rom[4], 0x9C) == 0xD0BEB55E;
+	return gba->rom && gba->romSize >= 0xA0 && arqCrc32(&gba->rom[4], 0x9C) == 0xD0BEB55E;
 }
 
 // The save chip, as named by the save library the game was built with. EEPROM is left to its first
@@ -223,7 +213,7 @@ int overridesApply(struct GBA* gba) {
 	}
 	bool isPokemon = !strncmp("pokemon red version", &rom[0x108], 20) || !strncmp("pokemon emerald version", &rom[0x108], 24) || !strncmp("AXVE", &rom[0xAC], 4);
 	if (isPokemon) {
-		uint32_t crc = crc32(gba->rom, gba->romSize);
+		uint32_t crc = arqCrc32(gba->rom, gba->romSize);
 		bool known = false;
 		for (size_t i = 0; i < sizeof(pokemonTable) / sizeof(*pokemonTable); ++i) {
 			known = known || crc == pokemonTable[i];

@@ -6,6 +6,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 #include "gba.h"
+#include "crc32.h"
 #include "cpu/jit.h"
 
 #include <stdlib.h>
@@ -128,17 +129,6 @@ static const uint8_t MODE_CHANGE_END[5] = { 0x99, 0x03, 0x62, 0x02, 0x56 };
 // Part of the start-up routine these games copy to RAM, at 0x15C in all but one of them.
 static const uint8_t INIT_SEQUENCE[16] = { 0xB4, 0x00, 0x9F, 0xE5, 0x99, 0x10, 0xA0, 0xE3, 0x00, 0x10, 0xC0, 0xE5, 0xAC, 0x00, 0x9F, 0xE5 };
 
-static uint32_t crc32(const uint8_t* data, size_t size) {
-	uint32_t crc = ~0u;
-	for (size_t i = 0; i < size; ++i) {
-		crc ^= data[i];
-		for (int bit = 0; bit < 8; ++bit) {
-			crc = (crc >> 1) ^ (0xEDB88320 & -(crc & 1));
-		}
-	}
-	return ~crc;
-}
-
 static int vfameDetect(const uint8_t* rom, size_t size) {
 	// Dumps of these games from reprints with the protection removed are 32 MiB, which no real one
 	// is.
@@ -154,7 +144,7 @@ static int vfameDetect(const uint8_t* rom, size_t size) {
 	// Two cartridges whose chips scramble differently.
 	if (!memcmp("George Sango", &rom[0xA0], 12)) {
 		type = VFAME_GEORGE;
-	} else if (type && crc32(rom, size) == 0x793A328F) {
+	} else if (type && arqCrc32(rom, size) == 0x793A328F) {
 		// Digimon Sapphire in Chinese, whose header is the English one's.
 		type = VFAME_ALTERNATE;
 	}

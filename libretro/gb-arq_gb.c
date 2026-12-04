@@ -7,8 +7,9 @@
 // The libretro core's Game Boy and Game Boy Color side, running on arqGB (src/gb).
 
 #include "gb.h"
+#include "crc32.h"
 #include "libretro.h"
-#include "../src/gb/gb.h"
+#include "../arqulators/gb/gb.h"
 #include "dmg07.h"
 #include "link.h"
 #include "printer.h"
@@ -294,17 +295,6 @@ static void adapterTransfer(void) {
 		}
 	}
 	dmg07Transfer(&adapter, in);
-}
-
-static uint32_t crc32(const unsigned char* bytes, size_t size) {
-	uint32_t crc = 0xFFFFFFFF;
-	for (size_t i = 0; i < size; ++i) {
-		crc ^= bytes[i];
-		for (int bit = 0; bit < 8; ++bit) {
-			crc = crc >> 1 ^ (0xEDB88320 & (0 - (crc & 1)));
-		}
-	}
-	return ~crc;
 }
 
 static void put64(unsigned char* to, unsigned long long value) {
@@ -933,7 +923,7 @@ static bool start(enum LibretroGbModel model, char* error, size_t errorSize) {
 		s->boot = arq_gbaBoot(model);
 	}
 	s->bootUsed = bootWanted;
-	s->bootCrc = fromFile.size ? crc32(fromFile.data, fromFile.size) : 0;
+	s->bootCrc = fromFile.size ? arqCrc32(fromFile.data, fromFile.size) : 0;
 	s->model = model;
 	// The Color's boot ROM is 0000-00FF and 0200-08FF; the original's 0000-00FF.
 	size_t const bootSize = color(s) ? 0x900 : 0x100;

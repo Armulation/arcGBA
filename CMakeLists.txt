@@ -21,6 +21,13 @@ if(ANDROID)
 	add_link_options(-Wl,-plugin-opt=-emulated-tls)
 endif()
 
+# Arqulators, from the arqulators submodule (git submodule update --init): arqGB (the Game Boy core), the code
+# generators, the CRC-32, the libretro core's helpers and RetroArch's archive reading, and the app.
+if(NOT EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/arqulators/CMakeLists.txt)
+	message(FATAL_ERROR "arqGBA builds with the arqulators submodule: git submodule update --init")
+endif()
+add_subdirectory(arqulators)
+
 set(CORE_SOURCES
 	src/bios-image.c
 	src/bus.c
@@ -85,7 +92,7 @@ endif()
 
 add_library(arq_gba STATIC ${CORE_SOURCES})
 find_package(Threads REQUIRED)
-target_link_libraries(arq_gba PUBLIC Threads::Threads)
+target_link_libraries(arq_gba PUBLIC Threads::Threads PRIVATE arqulators-emit arqulators-common)
 # Whatever a distribution's toolchain asks for, the core needs the loop vectorizer
 target_compile_options(arq_gba PRIVATE -O3)
 # The core is small: let the compiler inline across its files
@@ -96,26 +103,18 @@ if(ipo)
 endif()
 target_include_directories(arq_gba PUBLIC src)
 
-# arqGB, the Game Boy and Game Boy Color
-file(GLOB ARQ_GB_SOURCES src/gb/*.c)
-add_library(arq_gb STATIC ${ARQ_GB_SOURCES})
-set_target_properties(arq_gb PROPERTIES POSITION_INDEPENDENT_CODE ON)
-target_compile_options(arq_gb PRIVATE -O3)
-if(ipo)
-	set_property(TARGET arq_gb PROPERTY INTERPROCEDURAL_OPTIMIZATION TRUE)
-endif()
-target_include_directories(arq_gb PUBLIC src/gb)
+# arqGB, the Game Boy and Game Boy Color, is Arqulators' (arqulators-gb)
 
 # arqGB's SIMD drawing against its plain loop
 add_executable(gbsimd EXCLUDE_FROM_ALL tests/gbsimd.c)
-target_link_libraries(gbsimd arq_gb)
+target_link_libraries(gbsimd arqulators-gb)
 
 # Runs a Game Boy test ROM and reports what it says
 add_executable(gbrun EXCLUDE_FROM_ALL tests/gbrun.c)
-target_link_libraries(gbrun arq_gb)
+target_link_libraries(gbrun arqulators-gb)
 # Compares arqGB's pictures with another core's, run as a black box through libretro
 add_executable(gbcmp EXCLUDE_FROM_ALL tests/gbcmp.c)
-target_link_libraries(gbcmp arq_gb ${CMAKE_DL_LIBS} m)
+target_link_libraries(gbcmp arqulators-gb ${CMAKE_DL_LIBS} m)
 
 # The table-driven CPU against the exact one, an instruction at a time
 add_executable(leancmp EXCLUDE_FROM_ALL tests/leancmp.c)
@@ -142,16 +141,9 @@ if(MGBA_DIR AND MGBA_LIB)
 	target_link_libraries(bench arq_gba game-mgba ${MGBA_LIB} m pthread z)
 endif()
 
-# The libretro core
-# RetroArch's archive reading (libretro/deps), for player 2's game in a .zip or .7z.
-file(GLOB_RECURSE ARCHIVE_SOURCES libretro/deps/libretro-common/*.c libretro/deps/7zip/*.c)
-add_library(retro-archive STATIC ${ARCHIVE_SOURCES})
-target_include_directories(retro-archive PUBLIC libretro/deps/libretro-common/include PRIVATE libretro/deps)
-target_compile_definitions(retro-archive PRIVATE HAVE_ZLIB HAVE_7ZIP)
-target_compile_options(retro-archive PRIVATE -w -O2)
-set_target_properties(retro-archive PROPERTIES POSITION_INDEPENDENT_CODE ON)
-
-set(LIBRETRO_SOURCES libretro/libretro.c libretro/clock.c libretro/lcd.c libretro/options.c libretro/saves.c libretro/dolphin.c libretro/link.c libretro/games.c libretro/cht.c libretro/gbacheats.c libretro/savefiles.c libretro/patch.c libretro/dmg07.c libretro/ereader.c libretro/printer.c libretro/printout.c libretro/workers.c libretro/gb-arq_gb.c
+# The libretro core, with Arqulators' soft patches and worker threads (arqulators-libretro), and RetroArch's
+# archive reading (arqulators-archive) for player 2's game in a .zip or .7z.
+set(LIBRETRO_SOURCES libretro/libretro.c libretro/clock.c libretro/lcd.c libretro/options.c libretro/saves.c libretro/dolphin.c libretro/link.c libretro/games.c libretro/cht.c libretro/gbacheats.c libretro/savefiles.c libretro/dmg07.c libretro/ereader.c libretro/printer.c libretro/printout.c libretro/gb-arq_gb.c
 	libretro/megaduck/laptop.c libretro/megaduck/megaduck_laptop.c libretro/megaduck/megaduck_laptop_init.c libretro/megaduck/megaduck_laptop_keyboard.c
 	libretro/megaduck/megaduck_laptop_printer.c libretro/megaduck/megaduck_laptop_rtc.c libretro/megaduck/megaduck_laptop_speech.c
 	libretro/megaduck/megaduck_laptop_buffer_receive.c libretro/megaduck/megaduck_laptop_buffer_send.c)
@@ -160,7 +152,7 @@ add_library(arq_gba_libretro SHARED ${LIBRETRO_SOURCES})
 if(ANDROID)
 	set_target_properties(arq_gba_libretro PROPERTIES OUTPUT_NAME arq_gba_libretro_android)
 endif()
-target_link_libraries(arq_gba_libretro arq_gba arq_gb retro-archive m z)
+target_link_libraries(arq_gba_libretro arq_gba arqulators-gb arqulators-libretro arqulators-archive m z)
 # A toolchain file may leave C++ without an optimisation level
 target_compile_options(arq_gba_libretro PRIVATE -O2)
 set_target_properties(arq_gba_libretro PROPERTIES PREFIX "")
@@ -168,7 +160,7 @@ if(APPLE)
 	# macOS ld64 uses *.exp files instead of GNU version scripts
 	target_link_options(arq_gba_libretro PRIVATE -Wl,-exported_symbols_list,${CMAKE_CURRENT_SOURCE_DIR}/libretro/link.exp)
 else()
-	target_link_options(arq_gba_libretro PRIVATE -Wl,--version-script=${CMAKE_CURRENT_SOURCE_DIR}/libretro/link.T -Wl,--no-undefined)
+	target_link_options(arq_gba_libretro PRIVATE -Wl,--version-script=${ARQULATORS_LINK_SCRIPT} -Wl,--no-undefined)
 endif()
 
 # Generated ROM/patch fixtures exercise the public loading API, including in-memory frontends.
@@ -186,11 +178,10 @@ endif()
 # app.cmake, with the Game Boy screens' LCD effects and netplay rules from app/.
 option(ARQ_GBA_SDL "Build arq_gba, the standalone SDL2 app" OFF)
 if(ARQ_GBA_SDL)
-	add_subdirectory(arqulators)
 	file(GLOB HOOK_SOURCES app/*.c)
 	arqulators_app(arq_gba-sdl DESCRIPTOR ${CMAKE_CURRENT_SOURCE_DIR}/app.cmake
 		SOURCES ${LIBRETRO_SOURCES} ${HOOK_SOURCES} INCLUDES ${CMAKE_CURRENT_SOURCE_DIR}/libretro
-		LIBS arq_gba arq_gb ARCHIVE retro-archive)
+		LIBS arq_gba arqulators-gb arqulators-libretro)
 endif()
 
 # gbsync: arqGB against SameBoy, an instruction at a time: -DSAMEBOY_DIR=<SameBoy source tree>
@@ -201,5 +192,5 @@ if(SAMEBOY_DIR)
 	target_compile_definitions(sameboy-oracle PRIVATE GB_INTERNAL _GNU_SOURCE GB_VERSION="1.0.4")
 	target_compile_options(sameboy-oracle PRIVATE -w)
 	add_executable(gbsync EXCLUDE_FROM_ALL tests/gbsync.c)
-	target_link_libraries(gbsync arq_gb sameboy-oracle m)
+	target_link_libraries(gbsync arqulators-gb sameboy-oracle m)
 endif()
