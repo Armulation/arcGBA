@@ -4,7 +4,7 @@
 @ License, v. 2.0. If a copy of the MPL was not distributed with this
 @ file, You can obtain one at http://mozilla.org/MPL/2.0/.
 @
-@ armGBA's splash at power-on. On a white screen each letter of "ARMGBA" rises from the bottom at
+@ arqGBA's splash at power-on. On a white screen each letter of "ARQGBA" rises from the bottom at
 @ three times its size, magenta and turning through red, orange, yellow, green and cyan as it reaches
 @ its place, with a tick, then goes a little past and settles back blue; then "Open BIOS" comes in black from left to
 @ right, and a chime plays, a gold spark flashing on the last letter with its last note (sprite 6,

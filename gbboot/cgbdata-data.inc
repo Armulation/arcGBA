@@ -1,14 +1,14 @@
 ; Written by cgbdata.py.
 Art:
-	db $FF, $CC, $FF, $CC, $CC, $C0, $EF, $33, $FE, $63, $33, $30, $67, $77, $76, $66
-	db $66, $60, $00, $09, $9F, $F6, $60, $00, $6E, $EE, $E6, $66, $66, $60, $7F, $CC
+	db $FF, $CC, $FF, $CC, $CC, $C0, $EF, $33, $FE, $63, $33, $30, $37, $66, $66, $66
+	db $67, $30, $FF, $00, $00, $00, $0F, $F0, $8C, $CC, $CC, $CC, $CC, $80, $7F, $CC
 	db $CC, $CC, $CF, $70, $FF, $10, $77, $11, $1F, $F0, $3B, $B3, $BB, $BB, $BB, $30
 	db $FF, $00, $FF, $00, $0F, $F0, $8C, $CC, $CE, $66, $6E, $C0, $7F, $CC, $CC, $CC
 	db $CF, $70, $FF, $11, $00, $01, $1F, $F0, $08, $88, $00, $08, $88, $00
 Patches:
 	db $82, $80, $03, $00, $0F, $80, $03, $00, $1F, $C0, $03, $00, $3D, $E0, $03, $00
 	db $78, $F0, $02, $00, $F0, $78, $01, $00, $FF, $F8, $03, $01, $FF, $FC, $04, $03
-	db $C0, $1E, $00, $80, $84, $02, $3D, $E7, $BC, $00, $00
+	db $C0, $1E, $00, $80, $9C, $02, $00, $01, $F8, $00, $00
 ; BG palettes 1 to 5, colour 3: the colours the columns come in through, then the title's blue.
 TitleColours:
 	dw $03FF, $001F, $7C1F, $03E0, $7C00

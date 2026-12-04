@@ -19,7 +19,7 @@ void MD_speech_playback(GB_megaduck_laptop_t * periph) {
             // Values above max (6) seem to wrap back around to 1
             speech_phrase_num = (speech_phrase_num % MEGADUCK_SPEECH_CMD_MAX) + 1;
             printf("MD_speech_playback() = %d\n", speech_phrase_num);
-            duckLaptopSpeak(speech_phrase_num);  // armGBA
+            duckLaptopSpeak(speech_phrase_num);  // arqGBA
             // Does not require GB Audio to be enabled
         }
     }

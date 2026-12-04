@@ -13,7 +13,7 @@
 
 #define CHECK(test, message) do { if (!(test)) { fprintf(stderr, "FAIL: %s\n", message); exit(1); } } while (0)
 static const struct retro_core_option_v2_definition* definitions;
-static char directory[] = "/tmp/armgba-patchload-XXXXXX", path[4096];
+static char directory[] = "/tmp/arq_gba-patchload-XXXXXX", path[4096];
 static unsigned warnings, cases;
 
 static void message(const char* text) {
@@ -28,10 +28,10 @@ static bool environment(unsigned command, void* data) {
 	case RETRO_ENVIRONMENT_GET_VARIABLE: {
 		struct retro_variable* v = data;
 		v->value = NULL;
-		if (!strcmp(v->key, "armgba_skip_bios")) v->value = "enabled";
-		else if (!strcmp(v->key, "armgba_bios")) v->value = "open-source";
-		else if (!strcmp(v->key, "armgba_cpu_core")) v->value = "interpreter";
-		else if (!strcmp(v->key, "armgba_gb_boot_rom")) v->value = "disabled";
+		if (!strcmp(v->key, "arq_gba_skip_bios")) v->value = "enabled";
+		else if (!strcmp(v->key, "arq_gba_bios")) v->value = "open-source";
+		else if (!strcmp(v->key, "arq_gba_cpu_core")) v->value = "interpreter";
+		else if (!strcmp(v->key, "arq_gba_gb_boot_rom")) v->value = "disabled";
 		else for (const struct retro_core_option_v2_definition* d = definitions; d && d->key; ++d) {
 			if (!strcmp(d->key, v->key)) { v->value = d->default_value; break; }
 		}

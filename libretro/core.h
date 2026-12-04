@@ -3,8 +3,8 @@
  * This Source Code Form is subject to the terms of the Mozilla Public
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
-#ifndef ARMGBA_LIBRETRO_CORE_H
-#define ARMGBA_LIBRETRO_CORE_H
+#ifndef ARQ_GBA_LIBRETRO_CORE_H
+#define ARQ_GBA_LIBRETRO_CORE_H
 
 // What the libretro core's own files share, by the file that keeps it. Nothing here is seen
 // outside the core.

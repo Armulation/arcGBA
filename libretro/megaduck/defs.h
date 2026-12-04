@@ -1,4 +1,4 @@
-// armGBA: the little of SameBoy's defs.h that Super Junior SameDuck's laptop code needs
+// arqGBA: the little of SameBoy's defs.h that Super Junior SameDuck's laptop code needs
 #pragma once
 
 #include <stdbool.h>

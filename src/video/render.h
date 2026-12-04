@@ -4,8 +4,8 @@
  * This Source Code Form is subject to the terms of the Mozilla Public
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
-#ifndef ARMGBA_RENDER_H
-#define ARMGBA_RENDER_H
+#ifndef ARQ_GBA_RENDER_H
+#define ARQ_GBA_RENDER_H
 
 #include <stdbool.h>
 #include <stdint.h>
@@ -283,7 +283,7 @@ const uint16_t* renderHdFrame(const struct GBA*, int* scale);
 void renderReset(struct GBA*);
 // Leaves a renderer with nothing kept from the lines it drew, so every line is drawn again.
 void renderForget(struct Renderer*);
-// Chooses the SIMD paths if the CPU has them; ARMGBA_RENDER=reference keeps to the scalar ones.
+// Chooses the SIMD paths if the CPU has them; ARQ_GBA_RENDER=reference keeps to the scalar ones.
 void renderInit(void);
 uint16_t renderWriteRegister(struct GBA*, uint32_t address, uint16_t value);
 void renderScanline(struct GBA*, int y);

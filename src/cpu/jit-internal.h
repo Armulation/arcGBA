@@ -3,8 +3,8 @@
  * This Source Code Form is subject to the terms of the Mozilla Public
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
-#ifndef ARMGBA_JIT_INTERNAL_H
-#define ARMGBA_JIT_INTERNAL_H
+#ifndef ARQ_GBA_JIT_INTERNAL_H
+#define ARQ_GBA_JIT_INTERNAL_H
 
 #include "decode.h"
 #include "jit.h"
@@ -419,7 +419,7 @@ struct Jit {
 	// what it held on to may be gone.
 	uint64_t codeEpoch;
 	uint64_t reclaims;
-	// Bytes of compiled code in use, and the most there has been (ARMGBA_STATS)
+	// Bytes of compiled code in use, and the most there has been (ARQ_GBA_STATS)
 	uint64_t liveBytes;
 	uint64_t peakLiveBytes;
 	// Sites found from their return addresses, valid until a flush reuses the code memory.
@@ -601,7 +601,7 @@ static inline int accessSize(int kind) {
 int codeKindOf(struct GBA*, uint32_t address);
 
 void jitRecordSite(struct Block*, uint32_t offset, uint32_t pc, uint32_t op0, uint32_t op1);
-// With ARMGBA_PERFMAP set, names generated code for perf in /tmp/perf-<pid>.map.
+// With ARQ_GBA_PERFMAP set, names generated code for perf in /tmp/perf-<pid>.map.
 void jitNameCode(const void* start, const void* end, const char* name);
 void jitNameBlock(const struct Block*, const void* bodyEnd, const void* cold, const void* end);
 uint32_t jitSlowAccess(struct GBA*, int kind, uint32_t address, uint32_t value);

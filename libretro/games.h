@@ -3,8 +3,8 @@
  * This Source Code Form is subject to the terms of the Mozilla Public
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
-#ifndef ARMGBA_LIBRETRO_GAMES_H
-#define ARMGBA_LIBRETRO_GAMES_H
+#ifndef ARQ_GBA_LIBRETRO_GAMES_H
+#define ARQ_GBA_LIBRETRO_GAMES_H
 
 // Game files: listing the games to pick player 2's from, reading one (out of an archive too),
 // remembering each game's choice, and pair files naming a link's games.

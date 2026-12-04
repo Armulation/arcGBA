@@ -3,8 +3,8 @@
  * This Source Code Form is subject to the terms of the Mozilla Public
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
-#ifndef ARMGBA_LIBRETRO_WORKERS_H
-#define ARMGBA_LIBRETRO_WORKERS_H
+#ifndef ARQ_GBA_LIBRETRO_WORKERS_H
+#define ARQ_GBA_LIBRETRO_WORKERS_H
 
 // Threads that run a job for each of a few indices at once: index 0 on the caller's thread, the
 // others on threads of their own, which wait between runs spinning briefly, then asleep.

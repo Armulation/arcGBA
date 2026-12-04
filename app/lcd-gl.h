@@ -3,8 +3,8 @@
  * This Source Code Form is subject to the terms of the Mozilla Public
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
-#ifndef ARMGBA_APP_LCD_GL_H
-#define ARMGBA_APP_LCD_GL_H
+#ifndef ARQ_GBA_APP_LCD_GL_H
+#define ARQ_GBA_APP_LCD_GL_H
 
 // The LCD effects drawn on the GPU (lcd-gl.c).
 

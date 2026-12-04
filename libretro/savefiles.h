@@ -3,11 +3,11 @@
  * This Source Code Form is subject to the terms of the Mozilla Public
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
-#ifndef ARMGBA_LIBRETRO_SAVEFILES_H
-#define ARMGBA_LIBRETRO_SAVEFILES_H
+#ifndef ARQ_GBA_LIBRETRO_SAVEFILES_H
+#define ARQ_GBA_LIBRETRO_SAVEFILES_H
 
 // Where saves' files are: each game's, as RetroArch keeps them; the other players' and a joined
-// netplay session's, in armGBA's folders; and each save's backups.
+// netplay session's, in arqGBA's folders; and each save's backups.
 
 #include <stdbool.h>
 #include <stddef.h>
@@ -26,10 +26,10 @@ struct SaveTimes* saveTimesOpen(const char* saveDirectory);
 long long saveTimeOf(struct SaveTimes* times, const char* gamePath);
 void saveTimesClose(struct SaveTimes* times);
 // Where another player keeps their own save of player 1's game: in the save directory's
-// armGBA/Player N folder (beside the game without one), under the game's own file name.
+// arqGBA/Player N folder (beside the game without one), under the game's own file name.
 void playerSaveFilePath(const char* gamePath, int player, const char* extension, const char* saveDirectory, char* out, size_t outSize);
 // Where a device that joined another's netplay session keeps that session's saves:
-// armGBA/Remote/Player N in the folder that game's own saves go in, so a Game Boy Color game's are
+// arqGBA/Remote/Player N in the folder that game's own saves go in, so a Game Boy Color game's are
 // with gbc's though player 1 played from gb.
 void remoteSaveFilePath(const char* gamePath, int player, const char* extension, const char* firstPath, const char* saveDirectory, char* out,
                         size_t outSize);

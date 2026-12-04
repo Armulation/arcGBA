@@ -7,7 +7,7 @@
 // RetroArch's cheat database for Import Cheats from RetroArch, when RetroArch's own isn't found (on
 // Android, or with no RetroArch): the app downloads it as RetroArch's Online Updater does, libretro's
 // cheats.zip, and keeps its Game Boy, Game Boy Color and Game Boy Advance folders in
-// ~/.local/share/armgba/cheat-database, downloaded again once it's a month old (the old copy kept if
+// ~/.local/share/arq_gba/cheat-database, downloaded again once it's a month old (the old copy kept if
 // that fails). Without either, only the game's own files come, from libretro-database on GitHub
 // (which cheats.zip is made from), into cheat-database-game. On a worker thread; the core asks again
 // until it's done (link.h).
@@ -51,7 +51,7 @@ static char game[PATH_SIZE];
 static bool advance;
 static char folder[PATH_SIZE];
 
-// A folder beside the app's cheats folder (~/.local/share/armgba).
+// A folder beside the app's cheats folder (~/.local/share/arq_gba).
 static void dataPath(char* out, size_t size, const char* name) {
 	snprintf(out, size, "%s", cheatDirectory);
 	char* const slash = strrchr(out, '/');
@@ -374,7 +374,7 @@ static bool progress(int* doneKib, int* allKib) {
 // goes to Import and the menu closes, and the core downloads, showing its progress, then imports.
 static void importRow(int unused, int delta) {
 	(void) unused;
-	struct Option* const option = optionFind("armgba_cheat_import");
+	struct Option* const option = optionFind("arq_gba_cheat_import");
 	if (!delta && option) {
 		refreshWanted = true;
 		optionSet(option, "import");
@@ -386,7 +386,7 @@ static void importRow(int unused, int delta) {
 // choices, and the one shown as the menu closes is done, then goes back to Off.
 static void resetRow(int unused, int delta) {
 	(void) unused;
-	struct Option* const option = optionFind("armgba_cheat_restore");
+	struct Option* const option = optionFind("arq_gba_cheat_restore");
 	if (!option || !option->valueCount) {
 		return;
 	}
@@ -416,7 +416,7 @@ static void cheatsPage(void) {
 		addItem("Cheats for the Game on Top...", openCartCheats, 0);
 		helpFor("The cheats RetroArch's cheat database has that the cartridge takes for the game on top.");
 	}
-	const struct Option* const reset = optionFind("armgba_cheat_restore");
+	const struct Option* const reset = optionFind("arq_gba_cheat_restore");
 	if (reset && reset->visible) {
 		const char* shown = reset->value;
 		for (int v = 0; v < reset->valueCount; ++v) {
@@ -462,7 +462,7 @@ static void openCheatsPage(int unused, int delta) {
 void cheatExtrasRows(void) {
 	const char* game;
 	bool advance, retroArchs;
-	const struct Option* const reset = optionFind("armgba_cheat_restore");
+	const struct Option* const reset = optionFind("arq_gba_cheat_restore");
 	if (libretroCheatImportFor(&game, &advance, &retroArchs) || (reset && reset->visible)) {
 		addItem("Cheats...", openCheatsPage, 0);
 		helpFor("The cheat cartridge's lists: importing RetroArch's cheats, and resetting them.");
@@ -923,7 +923,7 @@ static void codeGuidePage(void) {
 		addChoice("XX, YY or ?? in RetroArch's code", "Goes in as 0", cheatRow, 0);
 		helpFor("The import encrypts the code with 0 there.");
 		addChoice("Another Value: RetroArch Cheats...", "", openGameCheats, 0);
-		helpFor("Adds the same cheat to armGBA's own list instead, which asks for its Value as you switch it on.");
+		helpFor("Adds the same cheat to arqGBA's own list instead, which asks for its Value as you switch it on.");
 	} else {
 		addInfo("No cheat cartridge that imports is loaded", "");
 		return;

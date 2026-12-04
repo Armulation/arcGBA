@@ -8,7 +8,7 @@
 
 #include "megaduck_laptop_periph.h"
 
-// armGBA: laptop.c
+// arqGBA: laptop.c
 #define cart_swap_ducklaptop duckLaptopRunCartInSlot
 
 // Serial clock speed used is: 8192 Hz  1 KB/s  Bit 1 cleared, Normal speed
@@ -360,7 +360,7 @@ void GB_megaduck_laptop_peripheral_update(GB_gameboy_t *gb, uint8_t cycles) {
     // be re-opened if needed in the absence of the print init command.
     if (periph->t_states_print_done_timeout > MEGADUCK_LAPTOP_PRINT_DONE_IDLE) {
         periph->t_states_print_done_timeout -= MEGADUCK_LAPTOP_TICK_COUNT_RESET;
-        // armGBA: the job is over, so its page is saved
+        // arqGBA: the job is over, so its page is saved
         if (periph->t_states_print_done_timeout <= MEGADUCK_LAPTOP_PRINT_DONE_IDLE)
             MD_printer_flush();
     }

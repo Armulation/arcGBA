@@ -3,8 +3,8 @@
  * This Source Code Form is subject to the terms of the Mozilla Public
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
-#ifndef ARMGBA_LIBRETRO_DOLPHIN_H
-#define ARMGBA_LIBRETRO_DOLPHIN_H
+#ifndef ARQ_GBA_LIBRETRO_DOLPHIN_H
+#define ARQ_GBA_LIBRETRO_DOLPHIN_H
 
 // The GameCube link cable: this Game Boy Advance on a controller port of Dolphin, set to GBA (TCP).
 // Dolphin listens for it, and sends each command with the time it may run before the next.

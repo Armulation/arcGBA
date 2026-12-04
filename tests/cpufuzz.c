@@ -4,7 +4,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
-// Runs random ARM and Thumb programs on armGBA and on mGBA until the same cycle deadline and compares
+// Runs random ARM and Thumb programs on arqGBA and on mGBA until the same cycle deadline and compares
 // registers, banked registers, memory and elapsed cycles.
 // usage: cpufuzz bios.bin [tests] [seed]
 
@@ -582,16 +582,16 @@ static size_t codeBytes(const struct Layout* layout) {
 static void execute(const struct Case* tc, int32_t deadline, struct Result* res) {
 	const struct Layout* layout = &tc->layout;
 	memcpy(mgbaEmu.memory(layout->dataBase), tc->data, sizeof(tc->data));
-	memcpy(armgbaEmu.memory(layout->dataBase), tc->data, sizeof(tc->data));
+	memcpy(arq_gbaEmu.memory(layout->dataBase), tc->data, sizeof(tc->data));
 	memcpy(mgbaEmu.memory(layout->codeBase), layout->code, codeBytes(layout));
-	memcpy(armgbaEmu.memory(layout->codeBase), layout->code, codeBytes(layout));
-	armgbaEmu.codeChanged();
+	memcpy(arq_gbaEmu.memory(layout->codeBase), layout->code, codeBytes(layout));
+	arq_gbaEmu.codeChanged();
 	res->elapsedM = mgbaEmu.run(&tc->init, layout->codeBase, tc->waitcnt, deadline, &res->m);
-	res->elapsedJ = armgbaEmu.run(&tc->init, layout->codeBase, tc->waitcnt, deadline, &res->j);
+	res->elapsedJ = arq_gbaEmu.run(&tc->init, layout->codeBase, tc->waitcnt, deadline, &res->j);
 	memcpy(res->dataM, mgbaEmu.memory(layout->dataBase), sizeof(res->dataM));
-	memcpy(res->dataJ, armgbaEmu.memory(layout->dataBase), sizeof(res->dataJ));
+	memcpy(res->dataJ, arq_gbaEmu.memory(layout->dataBase), sizeof(res->dataJ));
 	memset(mgbaEmu.memory(layout->codeBase), 0, codeBytes(layout));
-	memset(armgbaEmu.memory(layout->codeBase), 0, codeBytes(layout));
+	memset(arq_gbaEmu.memory(layout->codeBase), 0, codeBytes(layout));
 }
 
 static bool compare(const struct Case* tc, const struct Result* res, bool report) {
@@ -599,20 +599,20 @@ static bool compare(const struct Case* tc, const struct Result* res, bool report
 	for (int i = 0; i < 16; ++i) {
 		if (res->m.r[i] != res->j.r[i]) {
 			if (report) {
-				printf("  r%d mGBA %08X armGBA %08X\n", i, res->m.r[i], res->j.r[i]);
+				printf("  r%d mGBA %08X arqGBA %08X\n", i, res->m.r[i], res->j.r[i]);
 			}
 			ok = false;
 		}
 	}
 	if (res->m.cpsr != res->j.cpsr) {
 		if (report) {
-			printf("  cpsr mGBA %08X armGBA %08X\n", res->m.cpsr, res->j.cpsr);
+			printf("  cpsr mGBA %08X arqGBA %08X\n", res->m.cpsr, res->j.cpsr);
 		}
 		ok = false;
 	}
 	if (res->m.spsr != res->j.spsr) {
 		if (report) {
-			printf("  spsr mGBA %08X armGBA %08X\n", res->m.spsr, res->j.spsr);
+			printf("  spsr mGBA %08X arqGBA %08X\n", res->m.spsr, res->j.spsr);
 		}
 		ok = false;
 	}
@@ -624,14 +624,14 @@ static bool compare(const struct Case* tc, const struct Result* res, bool report
 	}
 	if (res->elapsedM != res->elapsedJ) {
 		if (report) {
-			printf("  cycles mGBA %u armGBA %u\n", res->elapsedM, res->elapsedJ);
+			printf("  cycles mGBA %u arqGBA %u\n", res->elapsedM, res->elapsedJ);
 		}
 		ok = false;
 	}
 	for (int i = 0; i < 0x2000; ++i) {
 		if (res->dataM[i] != res->dataJ[i]) {
 			if (report) {
-				printf("  memory %08X mGBA %02X armGBA %02X\n", tc->layout.dataBase + i, res->dataM[i], res->dataJ[i]);
+				printf("  memory %08X mGBA %02X arqGBA %02X\n", tc->layout.dataBase + i, res->dataM[i], res->dataJ[i]);
 			}
 			ok = false;
 			break;
@@ -746,7 +746,7 @@ static bool runTest(int test) {
 		for (int i = 0; i < 8; ++i) {
 			printf(" %02X", res.dataM[offset + i]);
 		}
-		printf(" / armGBA");
+		printf(" / arqGBA");
 		for (int i = 0; i < 8; ++i) {
 			printf(" %02X", res.dataJ[offset + i]);
 		}
@@ -773,7 +773,7 @@ int main(int argc, char** argv) {
 	rngState = argc > 3 ? strtoull(argv[3], NULL, 0) : 0x9E3779B97F4A7C15ull;
 
 	rom = calloc(1, ROM_SIZE);
-	if (!mgbaEmu.init(argv[1], rom, ROM_SIZE) || !armgbaEmu.init(argv[1], rom, ROM_SIZE)) {
+	if (!mgbaEmu.init(argv[1], rom, ROM_SIZE) || !arq_gbaEmu.init(argv[1], rom, ROM_SIZE)) {
 		fprintf(stderr, "setup failed\n");
 		return 1;
 	}

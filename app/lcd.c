@@ -122,12 +122,12 @@ static void fillLook(struct LcdGlLook* look, SDL_Rect to) {
 	uint32_t off = 0;
 	enum LibretroLcd const lcd = libretroLcd(&off);
 	bool const tft = libretroLcdHasSubpixels(lcd);
-	struct Option* const ghosting = optionFind("armgba_lcd_ghosting");
+	struct Option* const ghosting = optionFind("arq_gba_lcd_ghosting");
 	static const char* const levels[] = { "25", "half", "75", "enabled" };
 	for (int i = 0; ghosting && i < 4; ++i) {
 		look->ghosting = !strcmp(ghosting->value, levels[i]) ? i + 1 : look->ghosting;
 	}
-	struct Option* const interlaced = optionFind("armgba_lcd_interleave");
+	struct Option* const interlaced = optionFind("arq_gba_lcd_interleave");
 	look->interlaced = tft && interlaced && !strcmp(interlaced->value, "enabled");
 	// The times to darken and to lighten, in milliseconds, as lcd.c's screenTimes.
 	look->darken = lcd == LIBRETRO_LCD_DMG ? 50 : lcd == LIBRETRO_LCD_POCKET ? 25 : 15;
@@ -207,7 +207,7 @@ void lcdRendererGoing(void) {
 
 // The app's LCD Effects stands for the core's: the core draws its effects only on the CPU.
 const char* lcdOptionRead(const struct Option* option) {
-	if (strcmp(option->key, "armgba_lcd_effects")) {
+	if (strcmp(option->key, "arq_gba_lcd_effects")) {
 		return NULL;
 	}
 	return lcdSettings.effects == LCD_OFF || gpuOn() ? "disabled" : "enabled";
@@ -218,7 +218,7 @@ const char* lcdOptionRead(const struct Option* option) {
 // show as the screen has them: LCD Ghosting; Interlaced Rows and LCD Subpixels on the Color's and
 // Advance's screens; Pixel Shadow Distance with the GPU's shadow on.
 bool lcdOptionShown(const struct Option* option, bool shown) {
-	if (!strcmp(option->key, "armgba_lcd_effects")) {
+	if (!strcmp(option->key, "arq_gba_lcd_effects")) {
 		return false;
 	}
 	if (!gpuOn()) {
@@ -226,22 +226,22 @@ bool lcdOptionShown(const struct Option* option, bool shown) {
 	}
 	uint32_t gap;
 	bool const tft = libretroLcdHasSubpixels(libretroLcd(&gap));
-	static const char* const cpuOnly[] = { "armgba_lcd_grid", "armgba_lcd_gaps", "armgba_lcd_shadow", "armgba_lcd_threads" };
+	static const char* const cpuOnly[] = { "arq_gba_lcd_grid", "arq_gba_lcd_gaps", "arq_gba_lcd_shadow", "arq_gba_lcd_threads" };
 	for (size_t i = 0; i < sizeof(cpuOnly) / sizeof(*cpuOnly); ++i) {
 		if (!strcmp(option->key, cpuOnly[i])) {
 			return false;
 		}
 	}
-	if (!strcmp(option->key, "armgba_lcd_ghosting")) {
+	if (!strcmp(option->key, "arq_gba_lcd_ghosting")) {
 		return true;
 	}
-	if (!strcmp(option->key, "armgba_lcd_interleave")) {
+	if (!strcmp(option->key, "arq_gba_lcd_interleave")) {
 		return tft;
 	}
-	if (!strcmp(option->key, "armgba_lcd_shadow_distance")) {
+	if (!strcmp(option->key, "arq_gba_lcd_shadow_distance")) {
 		return lcdSettings.shadow && libretroLcdShadow() && !gpuFast();
 	}
-	if (!strcmp(option->key, "armgba_lcd_subpixels")) {
+	if (!strcmp(option->key, "arq_gba_lcd_subpixels")) {
 		return tft && !gpuFast();
 	}
 	return shown;
@@ -311,7 +311,7 @@ static void addGpuRows(void) {
 void lcdOptionRows(const struct Option* option) {
 	uint32_t gap;
 	bool const tft = libretroLcdHasSubpixels(libretroLcd(&gap));
-	if (!strcmp(option->key, tft ? "armgba_lcd_interleave" : "armgba_lcd_ghosting")) {
+	if (!strcmp(option->key, tft ? "arq_gba_lcd_interleave" : "arq_gba_lcd_ghosting")) {
 		addGpuRows();
 	}
 }

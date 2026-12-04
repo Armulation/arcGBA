@@ -115,7 +115,7 @@ void printoutFinish(void) {
 			snprintf(message, sizeof(message), "Printed: %.200s", name ? name + 1 : path);
 			notify(message, 240);
 		} else {
-			showMessage("armGBA couldn't save the printout");
+			showMessage("arqGBA couldn't save the printout");
 		}
 	}
 	free(paper);

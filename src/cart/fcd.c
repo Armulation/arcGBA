@@ -23,7 +23,7 @@
 //   program's own code, run from the window) and branches back to the trigger, now showing the
 //   game's own code again. The program writes the registers, then reads the trigger, so the game
 //   starts with the hook off. The hooks the programs build work the same when it turns on and off
-//   as the CPU runs the trigger, which is what armGBA does.
+//   as the CPU runs the trigger, which is what arqGBA does.
 // - The flash chip takes the commands of SST's 16-bit chips at 0xAAAA and 0x5554 of the window: ID
 //   (90), word program (A0) and erase (80, then 30 for 4 KiB or 10 for all of it).
 // - The program starts the game with the BIOS's SoftReset, with the window moved off the game, at

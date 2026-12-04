@@ -2,15 +2,15 @@
  *
  * SPDX-License-Identifier: GPL-2.0-or-later
  * Licensed under the GNU General Public License, version 2 or (at your option) any later version: see LICENSE. */
-// gbcmp core.so rom frames "frame:button[:hold],...": runs an original Game Boy game on armGB and, as a
-// black box through libretro, on another core (an armGBA build), from power-on
-// with armGBA's boot ROM and the same buttons, and compares their pictures frame by frame as the four
+// gbcmp core.so rom frames "frame:button[:hold],...": runs an original Game Boy game on arqGB and, as a
+// black box through libretro, on another core (an arqGBA build), from power-on
+// with arqGBA's boot ROM and the same buttons, and compares their pictures frame by frame as the four
 // shades. A frame counts as matched if the other core shows the same picture within two frames of it.
 // Prints one line: the cartridge type, frames matched, the first frame matched by neither, and how
 // many pixels differ there.
 #define _GNU_SOURCE
 #include "gb.h"
-#include "../libretro/armgba-boot.h"
+#include "../libretro/arq_gba-boot.h"
 #include "../libretro/libretro.h"
 
 #include <dlfcn.h>
@@ -45,14 +45,14 @@ static const struct {
 	const char* key;
 	const char* value;
 } options[] = {
-	{ "armgba_gb_boot_rom", "open-source" },
-	{ "armgba_gb_model", "Game Boy" },
-	{ "armgba_gb_screen", "grayscale" },
-	{ "armgba_gb_contrast", "0" },
-	{ "armgba_gb_color_correction", "disabled" },
-	{ "armgba_lcd_ghosting", "disabled" },
-	{ "armgba_lcd_grid", "disabled" },
-	{ "armgba_threaded_video", "disabled" },
+	{ "arq_gba_gb_boot_rom", "open-source" },
+	{ "arq_gba_gb_model", "Game Boy" },
+	{ "arq_gba_gb_screen", "grayscale" },
+	{ "arq_gba_gb_contrast", "0" },
+	{ "arq_gba_gb_color_correction", "disabled" },
+	{ "arq_gba_lcd_ghosting", "disabled" },
+	{ "arq_gba_lcd_grid", "disabled" },
+	{ "arq_gba_threaded_video", "disabled" },
 };
 
 static bool environment(unsigned cmd, void* data) {
@@ -69,7 +69,7 @@ static bool environment(unsigned cmd, void* data) {
 				v->value = options[i].value;
 			}
 		}
-		if (colorModel && !strcmp(v->key, "armgba_gb_model")) {
+		if (colorModel && !strcmp(v->key, "arq_gba_gb_model")) {
 			v->value = "Game Boy Color";
 		}
 		return v->value != NULL;
@@ -287,9 +287,9 @@ int main(int argc, char** argv) {
 	SYM(retro_unload_game)();
 	SYM(retro_deinit)();
 
-	// armGB.
+	// arqGB.
 	static struct GB gb;
-	// A Mega Duck game, by its extension as armGBA tells it (a .bin taken as one).
+	// A Mega Duck game, by its extension as arqGBA tells it (a .bin taken as one).
 	static const char* const duckKinds[] = { ".bin", ".duck", ".md0", ".md1", ".md2", ".md20s", ".md25s" };
 	const char* dot = strrchr(argv[2], '.');
 	for (int i = 0; dot && i < 7; ++i) {
@@ -297,28 +297,28 @@ int main(int argc, char** argv) {
 			gb.megaDuck = 1 + i;
 		}
 	}
-	// NOBOOT=1: armGB without a boot ROM, as the other core runs Sachen's cartridges.
+	// NOBOOT=1: arqGB without a boot ROM, as the other core runs Sachen's cartridges.
 	// CHEATCART=1: the ROM is a cheat cartridge with nothing on top, which runs with no boot ROM.
 	if (!getenv("NOBOOT") && !gb.megaDuck && !getenv("CHEATCART")) {
-		gb.boot = colorModel ? armgba_cgb_boot : armgba_dmg_boot;
-		gb.bootSize = colorModel ? sizeof(armgba_cgb_boot) : sizeof(armgba_dmg_boot);
+		gb.boot = colorModel ? arq_gba_cgb_boot : arq_gba_dmg_boot;
+		gb.bootSize = colorModel ? sizeof(arq_gba_cgb_boot) : sizeof(arq_gba_dmg_boot);
 	}
 	if (!gbLoad(&gb, rom, padded, colorModel ? GB_MODEL_CGB : GB_MODEL_DMG)) {
-		fprintf(stderr, "armGB can't load it\n");
+		fprintf(stderr, "arqGB can't load it\n");
 		return 2;
 	}
 	static struct GBCheatCart cheat;
 	if (getenv("CHEATCART")) {
 		if (!gbCheatCartInit(&cheat, rom, size, false)) {
-			fprintf(stderr, "armGB can't use it as a cheat cartridge\n");
+			fprintf(stderr, "arqGB can't use it as a cheat cartridge\n");
 			return 2;
 		}
 		gb.cheatCart = &cheat;
 		gbReset(&gb);
 	}
-	// armgba_cpu_clock (as the other core's option): armGB's CPU Clock too, from when the boot ROM
+	// arq_gba_cpu_clock (as the other core's option): arqGB's CPU Clock too, from when the boot ROM
 	// hands over (the option's CPU Clock During Boot at 100%).
-	unsigned quarters = getenv("armgba_cpu_clock") ? atoi(getenv("armgba_cpu_clock")) / 25 : 4;
+	unsigned quarters = getenv("arq_gba_cpu_clock") ? atoi(getenv("arq_gba_cpu_clock")) / 25 : 4;
 	if (getenv("RAMOUT")) {
 		FILE* o = fopen(getenv("RAMOUT"), "wb");
 		fwrite(theirRam[0], 1, ramBytes, o);

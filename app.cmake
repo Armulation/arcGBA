@@ -1,15 +1,15 @@
-# What the standalone app (Armulators' app/) is for this core: its names, Android package, look and the
+# What the standalone app (Arqulators' app/) is for this core: its names, Android package, look and the
 # games it opens. CMake writes them into app-info.h for the C code.
-set(APP_ID armgba)
-set(APP_NAME armGBA)
-set(APP_WORDMARK ARMGBA)
+set(APP_ID arq_gba)
+set(APP_NAME arqGBA)
+set(APP_WORDMARK ARQGBA)
 set(APP_ACCENT Blue)
-set(APP_JAVA_PACKAGE org.armgba.app)
-set(APP_JAVA_CLASS Armgba)
+set(APP_JAVA_PACKAGE org.arq_gba.app)
+set(APP_JAVA_CLASS Arq_gba)
 # Its version, and how it's built: the CMake option that turns it on, and its target.
 set(APP_VERSION 2.1.1)
-set(APP_BUILD_OPTION ARMGBA_SDL)
-set(APP_BUILD_TARGET armgba-sdl)
+set(APP_BUILD_OPTION ARQ_GBA_SDL)
+set(APP_BUILD_TARGET arq_gba-sdl)
 # For the desktop: what it is, and the files it opens.
 set(APP_COMMENT "Game Boy Advance, Game Boy, Game Boy Color and Mega Duck emulator")
 set(APP_MIME application/x-gba-rom application/x-gameboy-rom application/x-gameboy-color-rom application/zip)

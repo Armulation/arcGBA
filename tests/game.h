@@ -3,8 +3,8 @@
  * This Source Code Form is subject to the terms of the Mozilla Public
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
-#ifndef ARMGBA_TESTS_GAME_H
-#define ARMGBA_TESTS_GAME_H
+#ifndef ARQ_GBA_TESTS_GAME_H
+#define ARQ_GBA_TESTS_GAME_H
 
 #include <stdbool.h>
 #include <stddef.h>
@@ -41,7 +41,7 @@ struct GameEmu {
 	void (*setKeys)(uint16_t);
 	// Every reset starts from this save again.
 	void (*loadSave)(const uint8_t* data, size_t size);
-	// The save chip, as mGBA's enum numbers it; mGBA only finds it on first access, armGBA from the
+	// The save chip, as mGBA's enum numbers it; mGBA only finds it on first access, arqGBA from the
 	// ROM.
 	int (*saveType)(void);
 	void (*forceSaveType)(int type);
@@ -52,8 +52,8 @@ struct GameEmu {
 };
 
 extern const struct GameEmu mgbaGame;
-extern const struct GameEmu armgbaGame;
-// armGBA's machine run by tests/ref.c instead of the JIT.
+extern const struct GameEmu arq_gbaGame;
+// arqGBA's machine run by tests/ref.c instead of the JIT.
 extern const struct GameEmu refGame;
 
 #endif

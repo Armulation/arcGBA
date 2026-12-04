@@ -1,4 +1,4 @@
-; armGBA's boot ROM for the original Game Boy and the Pocket: 256 bytes, as their own. The
+; arqGBA's boot ROM for the original Game Boy and the Pocket: 256 bytes, as their own. The
 ; cartridge's logo scrolls down into the middle of the screen, a chime plays, and the game starts
 ; with the machine as Nintendo's leaves it, the logo still in VRAM. Assembled twice: MODEL_POCKET
 ; for the Pocket, its A $FF.

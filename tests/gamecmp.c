@@ -4,11 +4,11 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
-// Runs a game on armGBA and mGBA side by side, compares their whole state every frame and, on the
+// Runs a game on arqGBA and mGBA side by side, compares their whole state every frame and, on the
 // first difference, finds the cycle where they part.
 // usage: gamecmp bios.bin rom.gba frames [skipbios] [input seed]
 // SAVE=<file> starts both from a save; SCRIPT=<frame>:<KEYINPUT bits, hex>[:<frames, 6 if left out>],...
-// plays those buttons instead of the seed's; PAIR=mgba-ref or ref-armgba brings in the reference interpreter
+// plays those buttons instead of the seed's; PAIR=mgba-ref or ref-arq_gba brings in the reference interpreter
 
 #include "game.h"
 
@@ -20,7 +20,7 @@ static struct Snapshot a;
 static struct Snapshot b;
 // A is the side taken as correct.
 static const struct GameEmu* A = &mgbaGame;
-static const struct GameEmu* B = &armgbaGame;
+static const struct GameEmu* B = &arq_gbaGame;
 
 static bool differ(bool report) {
 	A->snapshot(&a);
@@ -236,12 +236,12 @@ int main(int argc, char** argv) {
 	int frames = atoi(argv[3]);
 	bool skipBios = argc > 4 && atoi(argv[4]);
 	inputSeed = argc > 5 ? atoi(argv[5]) : 0;
-	// PAIR=mgba-ref checks the reference interpreter against mGBA; PAIR=ref-armgba checks the JIT
+	// PAIR=mgba-ref checks the reference interpreter against mGBA; PAIR=ref-arq_gba checks the JIT
 	// against it.
 	const char* pair = getenv("PAIR");
 	if (pair && !strcmp(pair, "mgba-ref")) {
 		B = &refGame;
-	} else if (pair && !strcmp(pair, "ref-armgba")) {
+	} else if (pair && !strcmp(pair, "ref-arq_gba")) {
 		A = &refGame;
 	}
 

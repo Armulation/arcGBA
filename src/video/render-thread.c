@@ -222,7 +222,7 @@ struct Sharer {
 // from a worker, lines taken as they were last frame, and times its copy was made anew.
 unsigned long renderShareCounts[4];
 #if !defined(__3DS__)
-// ARMGBA_RENDER_STALL=n: a worker stops for 2 ms holding about one line in n, to test taking over.
+// ARQ_GBA_RENDER_STALL=n: a worker stops for 2 ms holding about one line in n, to test taking over.
 static int stallEvery = -1;
 #endif
 static struct Sharer sharers[12];
@@ -301,7 +301,7 @@ int renderThreadClaim(struct GBA* copy, int y) {
 	}
 #if !defined(__3DS__)
 	if (stallEvery < 0) {
-		const char* v = getenv("ARMGBA_RENDER_STALL");
+		const char* v = getenv("ARQ_GBA_RENDER_STALL");
 		stallEvery = v ? atoi(v) : 0;
 	}
 	if (stallEvery && s->id != HELPER && (micros() * 2654435761u >> 8) % (unsigned) stallEvery == 0) {
@@ -710,7 +710,7 @@ static void helperClone(struct RenderThread* t) {
 // the workers waited for.
 static void shareBegin(struct GBA* gba) {
 	struct RenderThread* t = gba->renderThread;
-	if (t->share || t->count < 2 || t->late || renderHooksActive() || getenv("ARMGBA_RENDER_NO_HELP")) {
+	if (t->share || t->count < 2 || t->late || renderHooksActive() || getenv("ARQ_GBA_RENDER_NO_HELP")) {
 		return;
 	}
 	if (!t->helper) {

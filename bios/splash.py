@@ -7,7 +7,7 @@
 # splash.py font.ttf: writes splash-data.inc, the power-on splash's picture and colours, from Chakra
 # Petch Bold (SIL Open Font License, Cadson Demak). Needs Pillow.
 #
-# "ARMGBA" over "Open BIOS". ARMGBA is spaced by ink: each pair of letters sits so that the narrowest
+# "ARQGBA" over "Open BIOS". ARQGBA is spaced by ink: each pair of letters sits so that the narrowest
 # gap between them, row by row and against the rows either side, is exactly 3 pixels. "Open BIOS" is
 # drawn on the pixel grid below. Coverage is kept at 4 levels, 2 bits a pixel, each row XORed with the
 # one above, in the GBA's LZ77 format. Each title letter rises from the bottom of the screen at three times its size, easing in
@@ -20,7 +20,7 @@
 import sys
 from PIL import Image, ImageDraw, ImageFont
 
-TITLE = 'ARMGBA'
+TITLE = 'ARQGBA'
 # "Open BIOS", drawn on the pixel grid, every pixel on or off.
 SUBTITLE = """
 ..#######..............................................########.....###....#######......#######..

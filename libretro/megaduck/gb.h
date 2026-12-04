@@ -1,5 +1,5 @@
-// armGBA: stands in for SameBoy's gb.h under Super Junior SameDuck's laptop code (megaduck_laptop*.c),
-// with only what that code uses. The serial port and the hooks to the rest of armGBA are in laptop.c.
+// arqGBA: stands in for SameBoy's gb.h under Super Junior SameDuck's laptop code (megaduck_laptop*.c),
+// with only what that code uses. The serial port and the hooks to the rest of arqGBA are in laptop.c.
 #pragma once
 
 #include <stdbool.h>
@@ -39,7 +39,7 @@ void GB_set_serial_transfer_bit_end_callback(GB_gameboy_t* gb, GB_serial_transfe
 void GB_serial_set_data_bit(GB_gameboy_t* gb, bool data);
 bool GB_serial_get_data_bit(GB_gameboy_t* gb);
 
-// Hooks to the rest of armGBA (laptop.c)
+// Hooks to the rest of arqGBA (laptop.c)
 bool duckLaptopRunCartInSlot(void);
 void duckLaptopSpeak(int phrase);
 void duckLaptopPrinted(const uint8_t* image, int width, int height);

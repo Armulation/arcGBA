@@ -3,10 +3,10 @@
  * This Source Code Form is subject to the terms of the Mozilla Public
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
-#ifndef ARMGBA_APP_HOOKS_H
-#define ARMGBA_APP_HOOKS_H
+#ifndef ARQ_GBA_APP_HOOKS_H
+#define ARQ_GBA_APP_HOOKS_H
 
-// What armGBA adds to the shared app (app-hooks.h has what each hook is for).
+// What arqGBA adds to the shared app (app-hooks.h has what each hook is for).
 
 #include "app-hooks.h"
 

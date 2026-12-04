@@ -1,10 +1,11 @@
-# cgbdata.py out.inc: the data for armGBA's Game Boy Color boot ROM (cgb.asm).
-# The art: "ARMGBC" at full size in a picture of TITLE_COLUMNS tile columns by 3 tile rows, made of
+# cgbdata.py out.inc: the data for arqGBA's Game Boy Color boot ROM (cgb.asm).
+# The art: "ARQGBC" at full size in a picture of TITLE_COLUMNS tile columns by 3 tile rows, made of
 # two layers. Most letters are drawn at half size and doubled by the boot ROM, stored as the
 # cartridge's logo is: a block of 4x4 of their pixels, a tile on screen, is its 4 rows a nibble each,
 # 2 bytes. The tiles go down each column, the columns in order from the fourth, so that the first
-# three, the A's, come last and aren't stored. The A, and the rows of the M that doubling can't draw,
-# are patched in at full size: runs of rows, a count and the row's 3 bytes, over 3 tile columns.
+# three, the A's, come last and aren't stored. The A, and the Q's tail in the two rows under the
+# letters, are patched in at full size: runs of rows, a count and the row's 3 bytes, over 3 tile
+# columns.
 # The compatibility palettes for original Game Boy games come from cgbpalettes.json, measured from
 # what the reference boot ROM shows, never from the reference itself. cgbwaits.json, measured the
 # same way, holds how long it takes to hand over with each of those titles, and with a few whose
@@ -14,7 +15,7 @@
 import json, math, os, sys
 
 OUT = sys.argv[1]
-TITLE = 'ARMGBC'
+TITLE = 'ARQGBC'
 # The title's letters at full size, where they're patched in.
 FULL = {
     'A': """
@@ -41,29 +42,31 @@ FULL = {
 ####.........####
 ####.........####
 """,
-    'M': """
-####............####
-####............####
-#####..........#####
-#####..........#####
-######........######
-######........######
-#######......#######
-#######......#######
-########....########
-########....########
-####.####..####.####
-####.####..####.####
-####..########..####
-####..########..####
-####...######...####
-####...######...####
-####....####....####
-####....####....####
-####............####
-####............####
-####............####
-####............####
+    'Q': """
+...############....
+..##############...
+.################..
+##################.
+#####........#####.
+####..........####.
+####..........####.
+####..........####.
+####..........####.
+####..........####.
+####..........####.
+####..........####.
+####..........####.
+####..........####.
+####..........####.
+####..........####.
+####..........####.
+#####........#####.
+##################.
+.################..
+..##############...
+...##############..
+.............######
+.............######
 """,
 }
 # The others at half size, which the boot ROM doubles.
@@ -80,18 +83,18 @@ LETTERS = {
 ##....##
 ##....##
 ##....##""",
-    'M': """
-##......##
-###....###
-###....###
-####..####
-####..####
-##.####.##
-##.####.##
-##..##..##
-##..##..##
-##......##
-##......##""",
+    'Q': """
+.#######.
+#########
+##.....##
+##.....##
+##.....##
+##.....##
+##.....##
+##.....##
+##.....##
+#########
+.#######.""",
     'G': """
 .#######.
 #########
@@ -130,9 +133,9 @@ LETTERS = {
 .#######.""",
 }
 # Where each letter starts in the picture, in pixels.
-PLACES = dict(A=6, R=24, M=42, G=64, B=84, C=104)
+PLACES = dict(A=6, R=24, Q=42, G=64, B=84, C=104)
 # The patches: a letter's rows, at full size, over the tile columns from one.
-PATCHES = [('A', 0, range(22)), ('M', 5, range(10, 12))]
+PATCHES = [('A', 0, range(22)), ('Q', 5, range(22, 24))]
 TITLE_COLUMNS, BLOCK_ROWS = 16, 3
 # Tile columns at the left the doubled layer leaves out: the A's.
 SKIP = 3

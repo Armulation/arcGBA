@@ -3,8 +3,8 @@
  * This Source Code Form is subject to the terms of the Mozilla Public
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
-#ifndef ARMGBA_JIT_COMPILE_H
-#define ARMGBA_JIT_COMPILE_H
+#ifndef ARQ_GBA_JIT_COMPILE_H
+#define ARQ_GBA_JIT_COMPILE_H
 
 // The parts of compiling a block that don't depend on the host CPU: what instructions cost, which
 // flags are live, how the prefetch buffer's timing is counted, which branch targets compiled code

@@ -3,8 +3,8 @@
  * This Source Code Form is subject to the terms of the Mozilla Public
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
-#ifndef ARMGBA_TESTS_ORACLE_H
-#define ARMGBA_TESTS_ORACLE_H
+#ifndef ARQ_GBA_TESTS_ORACLE_H
+#define ARQ_GBA_TESTS_ORACLE_H
 
 #include <stdbool.h>
 #include <stddef.h>
@@ -29,6 +29,6 @@ struct Emu {
 };
 
 extern const struct Emu mgbaEmu;
-extern const struct Emu armgbaEmu;
+extern const struct Emu arq_gbaEmu;
 
 #endif

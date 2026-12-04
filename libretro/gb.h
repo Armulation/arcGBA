@@ -3,10 +3,10 @@
  * This Source Code Form is subject to the terms of the Mozilla Public
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
-#ifndef ARMGBA_LIBRETRO_GB_H
-#define ARMGBA_LIBRETRO_GB_H
+#ifndef ARQ_GBA_LIBRETRO_GB_H
+#define ARQ_GBA_LIBRETRO_GB_H
 
-// The libretro core's Game Boy and Game Boy Color side (gb-armgb.c).
+// The libretro core's Game Boy and Game Boy Color side (gb-arq_gb.c).
 
 #include <stdbool.h>
 #include <stddef.h>
@@ -29,11 +29,11 @@ enum LibretroGbModel {
 };
 
 // How games start: as a boot ROM would have left the machine, through Nintendo's boot ROM when the
-// system directory has it (armGBA's otherwise), or through armGBA's own boot ROM built into the core.
+// system directory has it (arqGBA's otherwise), or through arqGBA's own boot ROM built into the core.
 enum LibretroGbBoot {
 	LIBRETRO_GB_BOOT_OFF,
 	LIBRETRO_GB_BOOT_NINTENDO,
-	LIBRETRO_GB_BOOT_ARMGBA,
+	LIBRETRO_GB_BOOT_ARQ_GBA,
 };
 
 // Loads a game. Returns false, with a message for the user, if it can't be loaded.
@@ -149,7 +149,7 @@ uint32_t libretroGbDarkestColor(void);
 // Whether the game runs as on a Game Boy Advance, which shows it on its own larger screen.
 bool libretroGbOnAdvance(void);
 // The boot ROMs from the system folder the consoles started with, as a CRC; 0 when every one runs
-// armGBA's or none.
+// arqGBA's or none.
 uint32_t libretroGbBootCrc(void);
 // Runs a frame with the pressed buttons as KEYINPUT bits. Returns the picture in XRGB8888 and the
 // stereo samples.
