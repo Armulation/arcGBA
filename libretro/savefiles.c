@@ -5,6 +5,7 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 #include "savefiles.h"
 #include "games.h"
+#include "migrate.h"
 
 // Paths are cut at 4096 bytes, longer than any folder RetroArch uses.
 #pragma GCC diagnostic ignored "-Wformat-truncation"
@@ -207,6 +208,8 @@ static void arq_gbaSavePath(const char* gamePath, const char* within, const char
 	} else {
 		gameFolder(gamePath, folder, sizeof(folder));
 	}
+	// What armGBA kept there, before arqGBA.
+	arqMigrateFolder(folder, "arq_gba");
 	char name[1024];
 	gameName(gamePath, name, sizeof(name));
 	snprintf(out, outSize, "%s/arqGBA/%s%s.%s", folder, within, name, extension);

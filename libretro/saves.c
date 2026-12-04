@@ -10,6 +10,7 @@
 #include "core.h"
 #include "gb.h"
 #include "link.h"
+#include "migrate.h"
 
 #include <dirent.h>
 #include <fcntl.h>
@@ -1003,6 +1004,7 @@ static void addManagerFolder(const char* path) {
 		}
 	}
 	snprintf(managerFolders[managerFolderCount++], PATH_SIZE, "%s", real);
+	arqMigrateFolder(real, "arq_gba");  // armGBA/Player 2 and the rest, before arqGBA.
 }
 
 // A folder, or a setting, RetroArch's retroarch.cfg names, from the first one found where RetroArch

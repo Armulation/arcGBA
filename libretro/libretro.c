@@ -18,6 +18,7 @@
 #include "link.h"
 #include "games.h"
 #include "savefiles.h"
+#include "migrate.h"
 #include "patch.h"
 #include "workers.h"
 
@@ -1289,6 +1290,17 @@ static void offerSecondGames(const char* path, bool forGameBoy) {
 	setOptions();
 }
 
+// What armGBA kept in the folder file is in, before arqGBA.
+static void migrateBeside(const char* file) {
+	char folder[4096];
+	snprintf(folder, sizeof(folder), "%s", file);
+	char* const slash = strrchr(folder, '/');
+	if (slash) {
+		*slash = 0;
+		arqMigrateFolder(folder, "arq_gba");
+	}
+}
+
 // The file remembering each game's Player 2's Game: in the save directory, or beside player 1's
 // game.
 static void secondMemoryFile(char* out, size_t outSize) {
@@ -1296,11 +1308,13 @@ static void secondMemoryFile(char* out, size_t outSize) {
 	environment(RETRO_ENVIRONMENT_GET_SAVE_DIRECTORY, &saveDirectory);
 	if (saveDirectory && *saveDirectory) {
 		snprintf(out, outSize, "%s/arqGBA player 2 games.txt", saveDirectory);
+		migrateBeside(out);
 		return;
 	}
 	snprintf(out, outSize, "%s", firstPath);
 	char* slash = strrchr(out, '/');
 	snprintf(slash ? slash + 1 : out, outSize - (slash ? (size_t) (slash + 1 - out) : 0), "arqGBA player 2 games.txt");
+	migrateBeside(out);
 }
 
 static bool offered(const char* value) {
@@ -1889,11 +1903,13 @@ static void slotMemoryFile(char* out, size_t outSize) {
 	environment(RETRO_ENVIRONMENT_GET_SAVE_DIRECTORY, &saveDirectory);
 	if (saveDirectory && *saveDirectory) {
 		snprintf(out, outSize, "%s/arqGBA laptop cartridges.txt", saveDirectory);
+		migrateBeside(out);
 		return;
 	}
 	snprintf(out, outSize, "%s", slotFirst);
 	char* slash = strrchr(out, '/');
 	snprintf(slash ? slash + 1 : out, outSize - (slash ? (size_t) (slash + 1 - out) : 0), "arqGBA laptop cartridges.txt");
+	migrateBeside(out);
 }
 
 static const char* chosenSlot(void) {
